@@ -45,6 +45,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
     private static final int[] META_IDS = {R.id.meta1,R.id.meta2,R.id.meta3,R.id.meta4,R.id.meta5,R.id.meta6,R.id.meta7,R.id.meta8,R.id.meta9};
     private static final int[] ROW_IDS = {R.id.row1,R.id.row2,R.id.row3,R.id.row4,R.id.row5,R.id.row6,R.id.row7,R.id.row8,R.id.row9};
     private static final int REFRESH_PROGRESS_ID = R.id.refreshProgress;
+    private static final int REFRESH_FAILED_ID = R.id.refreshFailedLine;
     private static final int GREEN=Color.rgb(85,200,120), RED=Color.rgb(239,102,102), YELLOW=Color.rgb(229,192,74);
 
     @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){
@@ -127,8 +128,8 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setInt(TIME_IDS[i],"setGravity",android.view.Gravity.END);
         }
         boolean refreshFailed=p.getBoolean("refreshFailed",false);
-        v.setViewVisibility(REFRESH_PROGRESS_ID,refreshFailed?View.VISIBLE:View.GONE);
-        if(refreshFailed)v.setInt(REFRESH_PROGRESS_ID,"setBackgroundColor",RED);
+        v.setViewVisibility(REFRESH_PROGRESS_ID,View.GONE);
+        v.setViewVisibility(REFRESH_FAILED_ID,refreshFailed?View.VISIBLE:View.GONE);
 
         Intent r=new Intent(c,TgjuWidgetProvider.class).setAction(ACTION_REFRESH).setData(Uri.parse("tgju://refresh/"+id));
         PendingIntent rp=PendingIntent.getBroadcast(c,id,r,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
@@ -156,7 +157,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             prefs.edit().putBoolean("refreshFailed",false).apply();
             RemoteViews loading=buildViews(c,id);
             loading.setViewVisibility(REFRESH_PROGRESS_ID,View.VISIBLE);
-            loading.setInt(REFRESH_PROGRESS_ID,"setBackgroundColor",Color.rgb(77,208,225));
+            loading.setViewVisibility(REFRESH_FAILED_ID,View.GONE);
             manager.updateAppWidget(id,loading);
         }
         new Thread(()->{
@@ -436,8 +437,8 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setTextViewText(TIME_IDS[i],digits(time,en)); v.setTextColor(TIME_IDS[i],timeTextColor);
         }
         p.edit().putBoolean("refreshFailed",!ok).apply();
-        v.setViewVisibility(REFRESH_PROGRESS_ID,ok?View.GONE:View.VISIBLE);
-        if(!ok)v.setInt(REFRESH_PROGRESS_ID,"setBackgroundColor",RED);
+        v.setViewVisibility(REFRESH_PROGRESS_ID,View.GONE);
+        v.setViewVisibility(REFRESH_FAILED_ID,ok?View.GONE:View.VISIBLE);
         setListItems(c,v,id,d);
         m.updateAppWidget(id,v);
     }
