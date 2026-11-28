@@ -324,10 +324,13 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             item.put("dt",change>0?"high":change<0?"low":"");
             int day=root.optInt("dEven",0);
             int lastTradeDay=root.optInt("finalLastDate",0);
-            boolean validDates=validTsetmcDate(day)&&validTsetmcDate(lastTradeDay);
+            boolean validTradeDate=validTsetmcDate(lastTradeDay);
+            java.text.SimpleDateFormat todayFormat=new java.text.SimpleDateFormat("yyyyMMdd",Locale.US);
+            todayFormat.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Tehran"));
+            int today=Integer.parseInt(todayFormat.format(new java.util.Date()));
             item.put("dEven",day);
             item.put("finalLastDate",lastTradeDay);
-            item.put("stale",validDates&&day!=lastTradeDay);
+            item.put("stale",!validTradeDate||lastTradeDay!=today);
             int rawTime=root.optInt("lastHEven",root.optInt("hEven",0));
             String clock=String.format(Locale.US,"%06d",rawTime);
             item.put("t",clock.substring(0,2)+":"+clock.substring(2,4)+":"+clock.substring(4,6));
@@ -361,8 +364,9 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
                 boolean stale=isTsetmcKey(k)&&o.optBoolean("stale",false);
                 if(stale)color=YELLOW;
                 String rawTime=o.optString("t","—");
-                if("tsetmc_index_total".equals(k)&&stale){
-                    time=formatTsetmcDate(o.optString("dEven",""),3,p.getInt("dateOrder",0));
+                if(stale&&isTsetmcKey(k)){
+                    String staleDate="tsetmc_index_total".equals(k)?o.optString("dEven",""):o.optString("finalLastDate","");
+                    time=formatTsetmcDate(staleDate,3,p.getInt("dateOrder",0));
                     if(time.isEmpty())time="—";
                 }else{
                     time=formatTimeOrDate(rawTime,p.getInt("dateFormat",0),p.getInt("dateOrder",0),en);
