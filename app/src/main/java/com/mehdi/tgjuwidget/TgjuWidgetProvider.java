@@ -450,7 +450,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
                     AppWidgetManager manager=AppWidgetManager.getInstance(c);
                     manager.updateAppWidget(id,buildViews(c,id));
                 }
-            },2000L);
+            },6000L);
         }
     }
 
