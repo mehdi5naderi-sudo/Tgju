@@ -68,7 +68,8 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         int metaWidth=p.getInt("metaWidth",40);
         int namePosition=p.getInt("namePosition",1);
         int selectedCount=0; for(int i=0;i<SLOT_COUNT;i++) if(!p.getString("key"+i,i<5?DEFAULT_KEYS[i]:"").isEmpty()) selectedCount++;
-        boolean scrollMode=selectedCount>6;
+        int noScrollLimit=p.getInt("noScrollLimit",6);
+        boolean scrollMode=selectedCount>noScrollLimit;
         v.setInt(R.id.root,"setBackgroundColor",bg); v.setViewPadding(R.id.root,pad,pad,pad,pad);
         v.setViewVisibility(R.id.rowsStatic,scrollMode?View.GONE:View.VISIBLE);
         v.setViewVisibility(R.id.rowsList,scrollMode?View.VISIBLE:View.GONE);
@@ -571,7 +572,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         android.content.SharedPreferences p=c.getSharedPreferences("widget_"+id,Context.MODE_PRIVATE);
         int count=0;
         for(int i=0;i<SLOT_COUNT;i++)if(!p.getString("key"+i,i<5?DEFAULT_KEYS[i]:"").isEmpty())count++;
-        if(count<=6)return;
+        if(count<=p.getInt("noScrollLimit",6))return;
         boolean en="en".equals(p.getString("lang","fa"));
         boolean showNames=p.getBoolean("showNames",true),showPct=p.getBoolean("showPct",true),showTime=p.getBoolean("showTime",true);
         int namePosition=p.getInt("namePosition",1),muted=p.getInt("mutedColor",Color.LTGRAY),metaWidth=p.getInt("metaWidth",40);
