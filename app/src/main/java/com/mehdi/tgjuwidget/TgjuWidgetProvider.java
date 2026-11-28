@@ -292,6 +292,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         int dataDate=item.optInt("dEven",0);
         boolean stale=!validTsetmcDate(dataDate)||!String.valueOf(dataDate).equals(today);
         item.put("stale",stale);
+        if(stale){item.put("dp",0);item.put("dt","");}
         return item;
     }
 
@@ -330,7 +331,9 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             int today=Integer.parseInt(todayFormat.format(new java.util.Date()));
             item.put("dEven",day);
             item.put("finalLastDate",lastTradeDay);
-            item.put("stale",!validTradeDate||lastTradeDay!=today);
+            boolean stale=!validTradeDate||lastTradeDay!=today;
+            item.put("stale",stale);
+            if(stale){item.put("dp",0);item.put("dt","");}
             int rawTime=root.optInt("lastHEven",root.optInt("hEven",0));
             String clock=String.format(Locale.US,"%06d",rawTime);
             item.put("t",clock.substring(0,2)+":"+clock.substring(2,4)+":"+clock.substring(4,6));
@@ -366,7 +369,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
                 String rawTime=o.optString("t","—");
                 if(stale&&isTsetmcKey(k)){
                     String staleDate="tsetmc_index_total".equals(k)?o.optString("dEven",""):o.optString("finalLastDate","");
-                    time=formatTsetmcDate(staleDate,3,p.getInt("dateOrder",0));
+                    time=formatTsetmcDate(staleDate,p.getInt("dateFormat",0),p.getInt("dateOrder",0));
                     if(time.isEmpty())time="—";
                 }else{
                     time=formatTimeOrDate(rawTime,p.getInt("dateFormat",0),p.getInt("dateOrder",0),en);
@@ -567,7 +570,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
                 if(!Double.isNaN(dp)){pct=percent(dp,en);valueColor="high".equalsIgnoreCase(dt)?GREEN:"low".equalsIgnoreCase(dt)?RED:YELLOW;}
                 boolean stale=isTsetmcKey(k)&&o.optBoolean("stale",false);
                 if(stale)valueColor=YELLOW;
-                String rawTime=o.optString("t","—");if("tsetmc_index_total".equals(k)&&stale){time=formatTsetmcDate(o.optString("dEven",""),p.getInt("dateFormat",0),p.getInt("dateOrder",0));if(time.isEmpty())time="—";}else{time=formatTimeOrDate(rawTime,p.getInt("dateFormat",0),p.getInt("dateOrder",0),en);}timeTextColor=stale?YELLOW:timeColor(rawTime,valueColor);
+                String rawTime=o.optString("t","—");if(stale&&isTsetmcKey(k)){String staleDate="tsetmc_index_total".equals(k)?o.optString("dEven",""):o.optString("finalLastDate","");time=formatTsetmcDate(staleDate,p.getInt("dateFormat",0),p.getInt("dateOrder",0));if(time.isEmpty())time="—";}else{time=formatTimeOrDate(rawTime,p.getInt("dateFormat",0),p.getInt("dateOrder",0),en);}timeTextColor=stale?YELLOW:timeColor(rawTime,valueColor);
                 p.edit().putString("lastPrice"+i,price).putString("lastPct"+i,pct).putString("lastTime"+i,time).putInt("lastColor"+i,valueColor).putInt("lastTimeColor"+i,timeTextColor).apply();
             }
             RemoteViews row=new RemoteViews(c.getPackageName(),R.layout.widget_item);
