@@ -503,7 +503,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
 
     private static String normalizeTsetmcDate(Object raw){
         if(raw==null)return "";
-        java.util.regex.Matcher matcher=java.util.regex.Pattern.compile("(\\\\d{8})").matcher(String.valueOf(raw).trim());
+        java.util.regex.Matcher matcher=java.util.regex.Pattern.compile("(\\d{8})").matcher(String.valueOf(raw).trim());
         return matcher.find()?matcher.group(1):"";
     }
     private static int parseTsetmcDate(String raw){
