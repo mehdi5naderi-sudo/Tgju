@@ -54,6 +54,18 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
     @Override public void onReceive(Context c,Intent i){
         super.onReceive(c,i);
         if(ACTION_REFRESH.equals(i.getAction())){
+            if(i.getBooleanExtra("openSettings",false)){
+                int widgetId=AppWidgetManager.INVALID_APPWIDGET_ID;
+                if(i.getData()!=null){
+                    try{widgetId=Integer.parseInt(i.getData().getLastPathSegment());}catch(Exception ignored){}
+                }
+                Intent settings=new Intent(c,WidgetSettingsActivity.class)
+                        .setAction("com.mehdi.tgjuwidget.SETTINGS")
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,widgetId)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(settings);
+                return;
+            }
             int[] ids=AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,TgjuWidgetProvider.class));
             refresh(c,ids);
         }
@@ -114,22 +126,23 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setInt(NAME_RIGHT_IDS[i],"setGravity",android.view.Gravity.RIGHT|android.view.Gravity.CENTER_VERTICAL);
             v.setInt(TIME_IDS[i],"setGravity",android.view.Gravity.END);
         }
-        v.setTextViewTextSize(R.id.requestTime,2,rs);
-        v.setTextColor(R.id.requestTime,muted);
-        v.setViewVisibility(R.id.requestTime,showRefresh?View.VISIBLE:View.GONE);
+        boolean refreshFailed=p.getBoolean("refreshFailed",false);
+        v.setViewVisibility(REFRESH_PROGRESS_ID,refreshFailed?View.VISIBLE:View.GONE);
+        if(refreshFailed)v.setInt(REFRESH_PROGRESS_ID,"setBackgroundColor",RED);
 
         Intent r=new Intent(c,TgjuWidgetProvider.class).setAction(ACTION_REFRESH).setData(Uri.parse("tgju://refresh/"+id));
         PendingIntent rp=PendingIntent.getBroadcast(c,id,r,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         v.setOnClickPendingIntent(R.id.root,rp);
-        // In scroll mode the ListView consumes taps, so route row taps to the same refresh action.
+        // In scroll mode the ListView consumes taps; its row template routes normal taps to refresh.
         v.setPendingIntentTemplate(R.id.rowsList,rp);
 
         Intent s=new Intent(c,WidgetSettingsActivity.class).setAction("com.mehdi.tgjuwidget.SETTINGS").setData(Uri.parse("tgju://settings/"+id)).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id);
         PendingIntent sp=PendingIntent.getActivity(c,id+10000,s,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-        v.setOnClickPendingIntent(R.id.settingsButton,sp);
-        // The bottom timestamp opens settings; it must not inherit the root refresh action.
-        v.setOnClickPendingIntent(R.id.requestTime,sp);
-        v.setTextViewText(R.id.settingsButton,"⚙");
+        // Tapping percentage or time opens settings; every other area refreshes.
+        for(int i=0;i<SLOT_COUNT;i++){
+            v.setOnClickPendingIntent(PCT_IDS[i],sp);
+            v.setOnClickPendingIntent(TIME_IDS[i],sp);
+        }
         setListItems(c,v,id,null);
         return v;
     }
@@ -139,13 +152,11 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         // Show an immediate, unmistakable loading state before the network request starts.
         AppWidgetManager manager=AppWidgetManager.getInstance(c);
         for(int id:ids){
-            RemoteViews loading=buildViews(c,id);
             android.content.SharedPreferences prefs=c.getSharedPreferences("widget_"+id,Context.MODE_PRIVATE);
-            boolean en="en".equals(prefs.getString("lang","fa"));
+            prefs.edit().putBoolean("refreshFailed",false).apply();
+            RemoteViews loading=buildViews(c,id);
             loading.setViewVisibility(REFRESH_PROGRESS_ID,View.VISIBLE);
-            loading.setTextViewText(R.id.requestTime,en?"⟳ Refreshing...":"⟳ در حال بروزرسانی...");
-            loading.setTextColor(R.id.requestTime,Color.rgb(77,208,225));
-            loading.setTextViewTextSize(R.id.requestTime,2,8);
+            loading.setInt(REFRESH_PROGRESS_ID,"setBackgroundColor",Color.rgb(77,208,225));
             manager.updateAppWidget(id,loading);
         }
         new Thread(()->{
@@ -424,13 +435,9 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setTextViewText(PCT_IDS[i],digits(pct,en)); v.setTextColor(PCT_IDS[i],timeTextColor);
             v.setTextViewText(TIME_IDS[i],digits(time,en)); v.setTextColor(TIME_IDS[i],timeTextColor);
         }
-        v.setViewVisibility(REFRESH_PROGRESS_ID,View.GONE);
-        // Keep the widget refresh label tied to the actual refresh request time.
-        // Stale market trade dates belong only in their individual item rows.
-        String refreshLabel=request;
-        v.setTextViewText(R.id.requestTime,ok?digits(refreshLabel,en):(en?"Update failed":"خطا در بروزرسانی"));
-        v.setTextColor(R.id.requestTime,ok?p.getInt("mutedColor",Color.LTGRAY):RED);
-        v.setTextViewTextSize(R.id.requestTime,2,ok?p.getInt("refreshSize",7):8);
+        p.edit().putBoolean("refreshFailed",!ok).apply();
+        v.setViewVisibility(REFRESH_PROGRESS_ID,ok?View.GONE:View.VISIBLE);
+        if(!ok)v.setInt(REFRESH_PROGRESS_ID,"setBackgroundColor",RED);
         setListItems(c,v,id,d);
         m.updateAppWidget(id,v);
     }
@@ -595,6 +602,9 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             }
             RemoteViews row=new RemoteViews(c.getPackageName(),R.layout.widget_item);
             row.setOnClickFillInIntent(R.id.itemRow,new Intent());
+            Intent openSettings=new Intent().putExtra("openSettings",true);
+            row.setOnClickFillInIntent(R.id.pct,openSettings);
+            row.setOnClickFillInIntent(R.id.time,openSettings);
             row.setViewLayoutHeight(R.id.itemRow,30,android.util.TypedValue.COMPLEX_UNIT_DIP);
             row.setTextViewTextSize(R.id.price,2,ps);row.setTextViewTextSize(R.id.priceInline,2,ps);row.setTextViewTextSize(R.id.priceVertical,2,ps);row.setTextViewTextSize(R.id.priceRight,2,ps);
             row.setTextViewTextSize(R.id.name,2,ns);row.setTextViewTextSize(R.id.nameInline,2,ns);row.setTextViewTextSize(R.id.nameVertical,2,ns);row.setTextViewTextSize(R.id.nameRight,2,ns);
