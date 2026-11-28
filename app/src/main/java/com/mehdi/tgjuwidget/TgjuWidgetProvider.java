@@ -436,11 +436,22 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setTextViewText(PCT_IDS[i],digits(pct,en)); v.setTextColor(PCT_IDS[i],timeTextColor);
             v.setTextViewText(TIME_IDS[i],digits(time,en)); v.setTextColor(TIME_IDS[i],timeTextColor);
         }
-        p.edit().putBoolean("refreshFailed",!ok).apply();
+        final long failedAt=ok?0L:android.os.SystemClock.elapsedRealtime();
+        p.edit().putBoolean("refreshFailed",!ok).putLong("refreshFailedAt",failedAt).apply();
         v.setViewVisibility(REFRESH_PROGRESS_ID,View.GONE);
         v.setViewVisibility(REFRESH_FAILED_ID,ok?View.GONE:View.VISIBLE);
         setListItems(c,v,id,d);
         m.updateAppWidget(id,v);
+        if(!ok){
+            new Handler(Looper.getMainLooper()).postDelayed(()->{
+                android.content.SharedPreferences current=c.getSharedPreferences("widget_"+id,Context.MODE_PRIVATE);
+                if(current.getBoolean("refreshFailed",false)&&current.getLong("refreshFailedAt",0L)==failedAt){
+                    current.edit().putBoolean("refreshFailed",false).apply();
+                    AppWidgetManager manager=AppWidgetManager.getInstance(c);
+                    manager.updateAppWidget(id,buildViews(c,id));
+                }
+            },2000L);
+        }
     }
 
     private static String nameFor(String k,boolean en){
