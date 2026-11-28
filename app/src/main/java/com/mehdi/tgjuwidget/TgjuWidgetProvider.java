@@ -424,20 +424,9 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setTextViewText(TIME_IDS[i],digits(time,en)); v.setTextColor(TIME_IDS[i],timeTextColor);
         }
         v.setViewVisibility(REFRESH_PROGRESS_ID,View.GONE);
+        // Keep the widget refresh label tied to the actual refresh request time.
+        // Stale market trade dates belong only in their individual item rows.
         String refreshLabel=request;
-        if(ok){
-            for(int i=0;i<SLOT_COUNT;i++){
-                String key=p.getString("key"+i,i<5?DEFAULT_KEYS[i]:"");
-                JSONObject item=d.get(key);
-                if(isTsetmcKey(key)&&!"tsetmc_index_total".equals(key)&&item!=null&&item.optBoolean("stale",false)){
-                    String tradeDate=item.optString("finalLastDate","");
-                    String formatted=formatTsetmcDate(tradeDate,p.getInt("dateFormat",0),p.getInt("dateOrder",0));
-                    if(!formatted.isEmpty())refreshLabel=formatted;
-                    else refreshLabel="";
-                    break;
-                }
-            }
-        }
         v.setTextViewText(R.id.requestTime,ok?digits(refreshLabel,en):(en?"Update failed":"خطا در بروزرسانی"));
         v.setTextColor(R.id.requestTime,ok?p.getInt("mutedColor",Color.LTGRAY):RED);
         v.setTextViewTextSize(R.id.requestTime,2,ok?p.getInt("refreshSize",7):8);
