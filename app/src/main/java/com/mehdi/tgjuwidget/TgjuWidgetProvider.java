@@ -249,7 +249,9 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
                 String clock=String.format(Locale.US,"%06d",rawTime);
                 item.put("t",clock.substring(0,2)+":"+clock.substring(2,4)+":"+clock.substring(4,6));
                 item.put("indexChange",change);
-                item.put("dEven",root.optInt("dEven",0));
+                String indexDate=normalizeTsetmcDate(root.opt("dEven"));
+                if(indexDate.isEmpty())indexDate=normalizeTsetmcDate(root.opt("date"));
+                item.put("dEven",indexDate);
                 return item;
             }
             return null;
@@ -289,8 +291,10 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
     }
 
     private static JSONObject decorateIndexDate(JSONObject item,String today)throws Exception{
-        int dataDate=item.optInt("dEven",0);
-        boolean stale=!validTsetmcDate(dataDate)||!String.valueOf(dataDate).equals(today);
+        String rawDate=normalizeTsetmcDate(item.opt("dEven"));
+        int dataDate=parseTsetmcDate(rawDate);
+        boolean stale=!validTsetmcDate(dataDate)||!rawDate.equals(today);
+        if(!rawDate.isEmpty())item.put("dEven",rawDate);
         item.put("stale",stale);
         if(stale){item.put("dp",0);item.put("dt","");}
         return item;
@@ -497,6 +501,18 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         return age>=0&&age<=5*60*1000?changeColor:Color.WHITE;
     }
 
+    private static String normalizeTsetmcDate(Object raw){
+        if(raw==null)return "";
+        String value=String.valueOf(raw).trim();
+        StringBuilder digits=new StringBuilder();
+        for(int i=0;i<value.length();i++)if(Character.isDigit(value.charAt(i)))digits.append(value.charAt(i));
+        String result=digits.toString();
+        if(result.length()>8)result=result.substring(result.length()-8);
+        return result.length()==8?result:"";
+    }
+    private static int parseTsetmcDate(String raw){
+        try{return raw==null||raw.isEmpty()?0:Integer.parseInt(raw);}catch(Exception e){return 0;}
+    }
     private static boolean validTsetmcDate(int value){
         String s=String.valueOf(value);
         if(s.length()!=8)return false;
