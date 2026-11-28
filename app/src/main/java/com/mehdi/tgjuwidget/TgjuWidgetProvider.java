@@ -104,10 +104,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setTextViewTextSize(NAME_RIGHT_IDS[i],2,ns);
             v.setTextViewTextSize(PCT_IDS[i],2,pct);
             v.setTextViewTextSize(TIME_IDS[i],2,ts);
-            if (android.os.Build.VERSION.SDK_INT >= 31) v.setViewLayoutWidth(META_IDS[i], metaWidth, android.util.TypedValue.COMPLEX_UNIT_DIP);
             v.setInt(META_IDS[i],"setOrientation",metaInline?android.widget.LinearLayout.HORIZONTAL:android.widget.LinearLayout.VERTICAL);
-            v.setViewLayoutWidth(PCT_IDS[i],pctWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
-            v.setViewLayoutWidth(TIME_IDS[i],timeWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
             if(gap>0)v.setViewLayoutMargin(ROW_IDS[i],RemoteViews.MARGIN_BOTTOM,gap,android.util.TypedValue.COMPLEX_UNIT_DIP);
             if(metaGap!=0)v.setViewLayoutMargin(PCT_IDS[i],RemoteViews.MARGIN_BOTTOM,metaGap,android.util.TypedValue.COMPLEX_UNIT_DIP);
             v.setTextColor(NAME_IDS[i],muted); v.setTextColor(NAME_RIGHT_IDS[i],muted); v.setTextColor(TIME_IDS[i],muted);
@@ -618,10 +615,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             row.setTextViewTextSize(R.id.price,2,ps);row.setTextViewTextSize(R.id.priceInline,2,ps);row.setTextViewTextSize(R.id.priceVertical,2,ps);row.setTextViewTextSize(R.id.priceRight,2,ps);
             row.setTextViewTextSize(R.id.name,2,ns);row.setTextViewTextSize(R.id.nameInline,2,ns);row.setTextViewTextSize(R.id.nameVertical,2,ns);row.setTextViewTextSize(R.id.nameRight,2,ns);
             row.setTextViewTextSize(R.id.pct,2,pctSize);row.setTextViewTextSize(R.id.time,2,ts);
-            row.setViewLayoutWidth(R.id.meta,metaWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
             row.setInt(R.id.meta,"setOrientation",metaInline?android.widget.LinearLayout.HORIZONTAL:android.widget.LinearLayout.VERTICAL);
-            row.setViewLayoutWidth(R.id.pct,pctWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
-            row.setViewLayoutWidth(R.id.time,timeWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
             int rowGap=p.getInt("rowSpace",0), metaGap=p.getInt("metaGap",0);
             if(rowGap>0)row.setViewLayoutMargin(R.id.itemRow,RemoteViews.MARGIN_BOTTOM,rowGap,android.util.TypedValue.COMPLEX_UNIT_DIP);
             if(metaGap!=0)row.setViewLayoutMargin(R.id.pct,RemoteViews.MARGIN_BOTTOM,metaGap,android.util.TypedValue.COMPLEX_UNIT_DIP);
