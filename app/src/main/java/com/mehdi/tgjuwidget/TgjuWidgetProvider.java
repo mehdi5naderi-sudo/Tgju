@@ -503,12 +503,8 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
 
     private static String normalizeTsetmcDate(Object raw){
         if(raw==null)return "";
-        String value=String.valueOf(raw).trim();
-        StringBuilder digits=new StringBuilder();
-        for(int i=0;i<value.length();i++)if(Character.isDigit(value.charAt(i)))digits.append(value.charAt(i));
-        String result=digits.toString();
-        if(result.length()>8)result=result.substring(result.length()-8);
-        return result.length()==8?result:"";
+        java.util.regex.Matcher matcher=java.util.regex.Pattern.compile("(\\\\d{8})").matcher(String.valueOf(raw).trim());
+        return matcher.find()?matcher.group(1):"";
     }
     private static int parseTsetmcDate(String raw){
         try{return raw==null||raw.isEmpty()?0:Integer.parseInt(raw);}catch(Exception e){return 0;}
