@@ -78,7 +78,9 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         int bgBase=p.getInt("bgColor",Color.BLACK), bgAlpha=p.getInt("bgAlpha",100), metaGap=p.getInt("metaGap",0), bg=Color.argb((int)(Math.max(0,Math.min(100,bgAlpha))*2.55f),Color.red(bgBase),Color.green(bgBase),Color.blue(bgBase)), muted=p.getInt("mutedColor",Color.LTGRAY), pad=p.getInt("padding",4), gap=p.getInt("rowSpace",0);
         float ps=p.getInt("priceSize",18), pct=p.getInt("pctSize",10), ts=p.getInt("timeSize",8), rs=p.getInt("refreshSize",7), ns=p.getInt("nameSize",8);
         boolean showPct=p.getBoolean("showPct",true), showTime=p.getBoolean("showTime",true), showRefresh=p.getBoolean("showRefresh",true), showNames=p.getBoolean("showNames",true);
-        boolean metaInline=p.getBoolean("metaInline",false);\n        int pctWidth=p.getInt("pctWidth",30), timeWidth=p.getInt("timeWidth",30);\n        int metaWidth=metaInline?pctWidth+timeWidth:Math.max(pctWidth,timeWidth);
+        boolean metaInline=p.getBoolean("metaInline",false);
+        int pctWidth=p.getInt("pctWidth",30), timeWidth=p.getInt("timeWidth",30);
+        int metaWidth=metaInline?pctWidth+timeWidth:Math.max(pctWidth,timeWidth);
         int namePosition=p.getInt("namePosition",1);
         int selectedCount=0; for(int i=0;i<SLOT_COUNT;i++) if(!p.getString("key"+i,i<5?DEFAULT_KEYS[i]:"").isEmpty()) selectedCount++;
         int noScrollLimit=p.getInt("noScrollLimit",6);
@@ -102,7 +104,10 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setTextViewTextSize(NAME_RIGHT_IDS[i],2,ns);
             v.setTextViewTextSize(PCT_IDS[i],2,pct);
             v.setTextViewTextSize(TIME_IDS[i],2,ts);
-            if (android.os.Build.VERSION.SDK_INT >= 31) v.setViewLayoutWidth(META_IDS[i], metaWidth, android.util.TypedValue.COMPLEX_UNIT_DIP);\n            v.setInt(META_IDS[i],"setOrientation",metaInline?android.widget.LinearLayout.HORIZONTAL:android.widget.LinearLayout.VERTICAL);\n            v.setViewLayoutWidth(PCT_IDS[i],pctWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);\n            v.setViewLayoutWidth(TIME_IDS[i],timeWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
+            if (android.os.Build.VERSION.SDK_INT >= 31) v.setViewLayoutWidth(META_IDS[i], metaWidth, android.util.TypedValue.COMPLEX_UNIT_DIP);
+            v.setInt(META_IDS[i],"setOrientation",metaInline?android.widget.LinearLayout.HORIZONTAL:android.widget.LinearLayout.VERTICAL);
+            v.setViewLayoutWidth(PCT_IDS[i],pctWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutWidth(TIME_IDS[i],timeWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
             if(gap>0)v.setViewLayoutMargin(ROW_IDS[i],RemoteViews.MARGIN_BOTTOM,gap,android.util.TypedValue.COMPLEX_UNIT_DIP);
             if(metaGap!=0)v.setViewLayoutMargin(PCT_IDS[i],RemoteViews.MARGIN_BOTTOM,metaGap,android.util.TypedValue.COMPLEX_UNIT_DIP);
             v.setTextColor(NAME_IDS[i],muted); v.setTextColor(NAME_RIGHT_IDS[i],muted); v.setTextColor(TIME_IDS[i],muted);
@@ -583,7 +588,10 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         if(count<=p.getInt("noScrollLimit",6))return;
         boolean en="en".equals(p.getString("lang","fa"));
         boolean showNames=p.getBoolean("showNames",true),showPct=p.getBoolean("showPct",true),showTime=p.getBoolean("showTime",true);
-        int namePosition=p.getInt("namePosition",1),muted=p.getInt("mutedColor",Color.LTGRAY),metaWidth=p.getInt("metaWidth",40);\n        boolean metaInline=p.getBoolean("metaInline",false);
+        int namePosition=p.getInt("namePosition",1),muted=p.getInt("mutedColor",Color.LTGRAY);
+        boolean metaInline=p.getBoolean("metaInline",false);
+        int pctWidth=p.getInt("pctWidth",30), timeWidth=p.getInt("timeWidth",30);
+        int metaWidth=metaInline?pctWidth+timeWidth:Math.max(pctWidth,timeWidth);
         float ps=p.getInt("priceSize",18),pctSize=p.getInt("pctSize",10),ts=p.getInt("timeSize",8),ns=p.getInt("nameSize",8);
         RemoteViews.RemoteCollectionItems.Builder builder=new RemoteViews.RemoteCollectionItems.Builder();
         long itemId=0;
@@ -610,7 +618,10 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             row.setTextViewTextSize(R.id.price,2,ps);row.setTextViewTextSize(R.id.priceInline,2,ps);row.setTextViewTextSize(R.id.priceVertical,2,ps);row.setTextViewTextSize(R.id.priceRight,2,ps);
             row.setTextViewTextSize(R.id.name,2,ns);row.setTextViewTextSize(R.id.nameInline,2,ns);row.setTextViewTextSize(R.id.nameVertical,2,ns);row.setTextViewTextSize(R.id.nameRight,2,ns);
             row.setTextViewTextSize(R.id.pct,2,pctSize);row.setTextViewTextSize(R.id.time,2,ts);
-            row.setViewLayoutWidth(R.id.meta,metaWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);\n            row.setInt(R.id.meta,"setOrientation",metaInline?android.widget.LinearLayout.HORIZONTAL:android.widget.LinearLayout.VERTICAL);\n            row.setViewLayoutWidth(R.id.pct,pctWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);\n            row.setViewLayoutWidth(R.id.time,timeWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
+            row.setViewLayoutWidth(R.id.meta,metaWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
+            row.setInt(R.id.meta,"setOrientation",metaInline?android.widget.LinearLayout.HORIZONTAL:android.widget.LinearLayout.VERTICAL);
+            row.setViewLayoutWidth(R.id.pct,pctWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
+            row.setViewLayoutWidth(R.id.time,timeWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
             int rowGap=p.getInt("rowSpace",0), metaGap=p.getInt("metaGap",0);
             if(rowGap>0)row.setViewLayoutMargin(R.id.itemRow,RemoteViews.MARGIN_BOTTOM,rowGap,android.util.TypedValue.COMPLEX_UNIT_DIP);
             if(metaGap!=0)row.setViewLayoutMargin(R.id.pct,RemoteViews.MARGIN_BOTTOM,metaGap,android.util.TypedValue.COMPLEX_UNIT_DIP);
