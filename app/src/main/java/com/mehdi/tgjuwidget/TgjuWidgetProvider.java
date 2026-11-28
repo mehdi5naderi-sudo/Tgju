@@ -251,11 +251,41 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
                 item.put("indexChange",change);
                 String indexDate=normalizeTsetmcDate(root.opt("dEven"));
                 if(indexDate.isEmpty())indexDate=normalizeTsetmcDate(root.opt("date"));
+                if(indexDate.isEmpty())indexDate=fetchTsetmcIndexDate();
                 item.put("dEven",indexDate);
                 return item;
             }
             return null;
         }finally{if(con!=null)con.disconnect();}
+    }
+
+    private static String fetchTsetmcIndexDate(){
+        HttpURLConnection con=null;
+        try{
+            URL url=new URL("https://cdn.tsetmc.com/api/Index/GetIndexB1LastDay/32097828799138957?_="+System.currentTimeMillis());
+            con=(HttpURLConnection)url.openConnection();
+            con.setRequestMethod("GET");
+            con.setConnectTimeout(15000);
+            con.setReadTimeout(15000);
+            con.setUseCaches(false);
+            con.setInstanceFollowRedirects(true);
+            con.setRequestProperty("Accept","application/json, text/plain, */*");
+            con.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36");
+            con.setRequestProperty("Referer","https://www.tsetmc.com/");
+            con.setRequestProperty("Origin","https://www.tsetmc.com");
+            con.setRequestProperty("Cache-Control","no-cache");
+            if(con.getResponseCode()!=200)return "";
+            JSONObject response=new JSONObject(read(con));
+            JSONArray history=response.optJSONArray("indexB1");
+            if(history==null)return "";
+            for(int i=history.length()-1;i>=0;i--){
+                JSONObject point=history.optJSONObject(i);
+                if(point==null)continue;
+                String date=normalizeTsetmcDate(point.opt("dEven"));
+                if(validTsetmcDate(parseTsetmcDate(date)))return date;
+            }
+        }catch(Exception ignored){}finally{if(con!=null)con.disconnect();}
+        return "";
     }
 
     // Refresh the index until 12:30 Tehran time, then freeze one value for the rest of the day.
