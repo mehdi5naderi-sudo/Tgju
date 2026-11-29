@@ -117,6 +117,33 @@ public class WidgetSettingsActivity extends Activity {
             }else android.widget.Toast.makeText(this,"شناسه ویجت پیدا نشد؛ تنظیمات را از خود ویجت باز کن.",android.widget.Toast.LENGTH_LONG).show();
         });
         root.addView(restoreWidget,lpTop());
+        Button textWidgetTest=new Button(this);
+        textWidgetTest.setText("آزمایش متن: نمایش چهار نوشته نمونه");
+        textWidgetTest.setOnClickListener(v->{
+            try{
+                RemoteViews sample=new RemoteViews(getPackageName(),R.layout.widget);
+                sample.setInt(R.id.root,"setBackgroundColor",Color.BLACK);
+                sample.setViewVisibility(R.id.rowsStatic,View.VISIBLE);
+                int[] sampleRows={R.id.row1,R.id.row2,R.id.row3,R.id.row4,R.id.row5,R.id.row6,R.id.row7,R.id.row8,R.id.row9};
+                for(int i=0;i<sampleRows.length;i++)sample.setViewVisibility(sampleRows[i],i==0?View.VISIBLE:View.GONE);
+                sample.setTextViewText(R.id.name1,"تتر");
+                sample.setTextViewText(R.id.price1,"۱٬۲۳۴٬۵۶۷");
+                sample.setTextViewText(R.id.pct1,"+۱٫۲٪");
+                sample.setTextViewText(R.id.time1,"۱۲:۳۴");
+                sample.setTextColor(R.id.name1,Color.WHITE);
+                sample.setTextColor(R.id.price1,Color.WHITE);
+                sample.setTextColor(R.id.pct1,Color.GREEN);
+                sample.setTextColor(R.id.time1,Color.LTGRAY);
+                AppWidgetManager.getInstance(this).updateAppWidget(widgetId,sample);
+                TgjuWidgetProvider.recordDiagnostic(this,"آزمایش متن نمونه ارسال شد؛ widgetId="+widgetId,null);
+                android.widget.Toast.makeText(this,"متن نمونه ارسال شد؛ ویجت را بررسی کن.",android.widget.Toast.LENGTH_LONG).show();
+            }catch(Throwable error){
+                TgjuWidgetProvider.recordDiagnostic(this,"خطا در آزمایش متن نمونه؛ widgetId="+widgetId,error);
+                android.widget.Toast.makeText(this,"خطا؛ گزارش عیب‌یابی را بررسی کن.",android.widget.Toast.LENGTH_LONG).show();
+            }
+        });
+        root.addView(textWidgetTest,lpTop());
+
         root.addView(label("آزمایش مرحله‌ای دستورات buildViews"),lpTop());
         root.addView(label("این مراحل دستورات اصلی را کم‌کم اضافه می‌کنند تا عامل خطا مشخص شود."),lp());
         for(int stage=5;stage<=10;stage++){
