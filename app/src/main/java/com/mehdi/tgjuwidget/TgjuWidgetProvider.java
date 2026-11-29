@@ -255,24 +255,16 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             if(root==null)return null;
             double value=root.optDouble("xDrNivJIdx004",0);
             if(value<=0)return null;
-            // The first valid intraday value is the day's opening/reference index.
-            double reference=0;
-            for(int i=0;i<history.length();i++){
-                JSONObject candidate=history.optJSONObject(i);
-                if(candidate==null)continue;
-                double opening=candidate.optDouble("xDrNivJIdx004",0);
-                if(opening>0){reference=opening;break;}
-            }
-            double change=reference>0?value-reference:0;
-            double pct=reference>0?Math.abs(change/reference*100.0):0;
+            // TSETMC provides the signed daily percentage directly.
+            double pctSigned=root.optDouble("xVarIdxJRfV",0);
             JSONObject item=new JSONObject();
             item.put("p",String.valueOf(value));
-            item.put("dp",pct);
-            item.put("dt",change>0?"high":change<0?"low":"");
+            item.put("dp",Math.abs(pctSigned));
+            item.put("dt",pctSigned>0?"high":pctSigned<0?"low":"");
             int rawTime=root.optInt("hEven",0);
             String clock=String.format(Locale.US,"%06d",rawTime);
             item.put("t",clock.substring(0,2)+":"+clock.substring(2,4)+":"+clock.substring(4,6));
-            item.put("indexChange",change);
+            item.put("indexChange",pctSigned);
             item.put("dEven",normalizeTsetmcDate(root.opt("dEven")));
             item.put("xPhNivJIdx004",reference);
             item.put("xPbNivJIdx004",root.optDouble("xPbNivJIdx004",0));
