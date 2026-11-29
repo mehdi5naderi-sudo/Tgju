@@ -97,13 +97,22 @@ public class WidgetSettingsActivity extends Activity {
         rowsWidgetTest.setText("مرحله ۲: آزمایش ۷ ردیف و چیدمان");
         rowsWidgetTest.setOnClickListener(v->applyWidgetTest(R.layout.widget_test_rows,"مرحله ۲ - هفت ردیف و ۲۱ متن"));
         root.addView(rowsWidgetTest,lpTop());
+        Button rawOriginalWidget=new Button(this);
+        rawOriginalWidget.setText("مرحله ۳: قالب XML اصلی، بدون کدهای پویا");
+        rawOriginalWidget.setOnClickListener(v->applyWidgetTest(R.layout.widget,"مرحله ۳ - XML اصلی بدون buildViews"));
+        root.addView(rawOriginalWidget,lpTop());
         Button restoreWidget=new Button(this);
-        restoreWidget.setText("مرحله ۳: بازگرداندن ویجت اصلی");
+        restoreWidget.setText("مرحله ۴: بازگرداندن ویجت اصلی");
         restoreWidget.setOnClickListener(v->{
             if(widgetId>0){
-                AppWidgetManager.getInstance(this).updateAppWidget(widgetId,TgjuWidgetProvider.buildViews(this,widgetId));
-                TgjuWidgetProvider.recordDiagnostic(this,"بازگردانی قالب اصلی با buildViews؛ widgetId="+widgetId,null);
-                android.widget.Toast.makeText(this,"قالب اصلی ارسال شد؛ صفحه اصلی را بررسی کن.",android.widget.Toast.LENGTH_LONG).show();
+                try{
+                    AppWidgetManager.getInstance(this).updateAppWidget(widgetId,TgjuWidgetProvider.buildViews(this,widgetId));
+                    TgjuWidgetProvider.recordDiagnostic(this,"بازگردانی قالب اصلی با buildViews؛ widgetId="+widgetId,null);
+                    android.widget.Toast.makeText(this,"قالب اصلی ارسال شد؛ صفحه اصلی را بررسی کن.",android.widget.Toast.LENGTH_LONG).show();
+                }catch(Throwable error){
+                    TgjuWidgetProvider.recordDiagnostic(this,"خطا هنگام بازگردانی قالب اصلی؛ widgetId="+widgetId,error);
+                    android.widget.Toast.makeText(this,"خطا؛ گزارش عیب‌یابی را بررسی کن.",android.widget.Toast.LENGTH_LONG).show();
+                }
             }else android.widget.Toast.makeText(this,"شناسه ویجت پیدا نشد؛ تنظیمات را از خود ویجت باز کن.",android.widget.Toast.LENGTH_LONG).show();
         });
         root.addView(restoreWidget,lpTop());
