@@ -154,10 +154,8 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         AppWidgetManager manager=AppWidgetManager.getInstance(c);
         for(int id:ids){
             android.content.SharedPreferences prefs=c.getSharedPreferences("widget_"+id,Context.MODE_PRIVATE);
-            prefs.edit().putBoolean("refreshFailed",false).apply();
             RemoteViews loading=buildViews(c,id);
             loading.setViewVisibility(REFRESH_PROGRESS_ID,View.VISIBLE);
-            loading.setViewVisibility(REFRESH_FAILED_ID,View.GONE);
             manager.updateAppWidget(id,loading);
         }
         new Thread(()->{
@@ -450,16 +448,6 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         v.setViewVisibility(REFRESH_FAILED_ID,ok?View.GONE:View.VISIBLE);
         setListItems(c,v,id,d);
         m.updateAppWidget(id,v);
-        if(!ok){
-            new Handler(Looper.getMainLooper()).postDelayed(()->{
-                android.content.SharedPreferences current=c.getSharedPreferences("widget_"+id,Context.MODE_PRIVATE);
-                if(current.getBoolean("refreshFailed",false)&&current.getLong("refreshFailedAt",0L)==failedAt){
-                    current.edit().putBoolean("refreshFailed",false).apply();
-                    AppWidgetManager manager=AppWidgetManager.getInstance(c);
-                    manager.updateAppWidget(id,buildViews(c,id));
-                }
-            },6000L);
-        }
     }
 
     private static String nameFor(String k,boolean en){
