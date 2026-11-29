@@ -602,8 +602,12 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             row.setTextViewTextSize(R.id.name,2,ns);row.setTextViewTextSize(R.id.nameInline,2,ns);row.setTextViewTextSize(R.id.nameVertical,2,ns);row.setTextViewTextSize(R.id.nameRight,2,ns);
             row.setTextViewTextSize(R.id.pct,2,pctSize);row.setTextViewTextSize(R.id.time,2,ts);
             row.setViewLayoutWidth(R.id.meta,metaLayout==1?pctWidth+timeWidth:metaWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
-            row.setViewLayoutWidth(R.id.pct,metaLayout==1?pctWidth:-1,android.util.TypedValue.COMPLEX_UNIT_DIP);
-            row.setViewLayoutWidth(R.id.time,metaLayout==1?timeWidth:-1,android.util.TypedValue.COMPLEX_UNIT_DIP);
+            // Do not pass MATCH_PARENT (-1) with COMPLEX_UNIT_DIP. Android
+            // interprets it as a negative dimension and can reject the widget.
+            if(metaLayout==1){
+                row.setViewLayoutWidth(R.id.pct,pctWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
+                row.setViewLayoutWidth(R.id.time,timeWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
+            }
             row.setInt(R.id.meta,"setOrientation",metaLayout==1?android.widget.LinearLayout.HORIZONTAL:android.widget.LinearLayout.VERTICAL);
             int rowGap=p.getInt("rowSpace",0), metaGap=p.getInt("metaGap",0);
             if(rowGap>0)row.setViewLayoutMargin(R.id.itemRow,RemoteViews.MARGIN_BOTTOM,rowGap,android.util.TypedValue.COMPLEX_UNIT_DIP);
