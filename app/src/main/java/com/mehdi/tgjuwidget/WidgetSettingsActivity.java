@@ -81,6 +81,31 @@ public class WidgetSettingsActivity extends Activity {
         Button test=new Button(this);test.setText("شروع آزمایش اتصال TSETMC");root.addView(test,lpTop());
         TextView testOutput=new TextView(this);testOutput.setText("هنوز آزمایشی اجرا نشده است.");testOutput.setTextIsSelectable(true);testOutput.setTextSize(13);testOutput.setTextColor(Color.WHITE);root.addView(testOutput,lpTop());
         test.setOnClickListener(v->{test.setEnabled(false);test.setText("در حال آزمایش...");testOutput.setText("آزمایش روی گوشی در حال اجراست؛ لطفاً چند لحظه صبر کنید...");new Thread(()->{String report=runTsetmcDiagnostics();runOnUiThread(()->{testOutput.setText(report);test.setEnabled(true);test.setText("تکرار آزمایش");});}).start();});
+        root.addView(heading("عیب‌یابی خطای بارگذاری ویجت"),lpTop());
+        root.addView(label("اگر هنگام افزودن ویجت پیام خطا می‌بینی، اینجا گزارش فنی گوشی ثبت می‌شود."),lp());
+        TextView diagnosticOutput=new TextView(this);
+        diagnosticOutput.setText(TgjuWidgetProvider.getDiagnosticReport(this));
+        diagnosticOutput.setTextIsSelectable(true);
+        diagnosticOutput.setTextSize(12);
+        diagnosticOutput.setTextColor(Color.WHITE);
+        diagnosticOutput.setPadding(dp(8),dp(8),dp(8),dp(8));
+        root.addView(diagnosticOutput,lpTop());
+        LinearLayout diagnosticButtons=new LinearLayout(this);
+        diagnosticButtons.setOrientation(LinearLayout.HORIZONTAL);
+        Button showDiagnostic=new Button(this);
+        showDiagnostic.setText("نمایش گزارش");
+        showDiagnostic.setOnClickListener(v->diagnosticOutput.setText(TgjuWidgetProvider.getDiagnosticReport(this)));
+        diagnosticButtons.addView(showDiagnostic,new LinearLayout.LayoutParams(0,-2,1));
+        Button copyDiagnostic=new Button(this);
+        copyDiagnostic.setText("کپی گزارش");
+        copyDiagnostic.setOnClickListener(v->{
+            String report=TgjuWidgetProvider.getDiagnosticReport(this);
+            android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("TGJU Widget Diagnostic",report));
+            android.widget.Toast.makeText(this,"گزارش کپی شد؛ آن را اینجا ارسال کن.",android.widget.Toast.LENGTH_LONG).show();
+        });
+        diagnosticButtons.addView(copyDiagnostic,new LinearLayout.LayoutParams(0,-2,1));
+        root.addView(diagnosticButtons,lpTop());
         Button save=new Button(this);save.setText("ذخیره");save.setOnClickListener(v->save());root.addView(save,lpTop());setContentView(scroll);
     }
 
