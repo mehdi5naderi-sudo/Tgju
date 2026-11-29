@@ -14,6 +14,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.RemoteViews;
 import android.widget.Spinner;
 import android.widget.Switch;
 import java.util.HashMap;
@@ -86,6 +87,26 @@ public class WidgetSettingsActivity extends Activity {
         Button test=new Button(this);test.setText("شروع آزمایش اتصال TSETMC");root.addView(test,lpTop());
         TextView testOutput=new TextView(this);testOutput.setText("هنوز آزمایشی اجرا نشده است.");testOutput.setTextIsSelectable(true);testOutput.setTextSize(13);testOutput.setTextColor(Color.WHITE);root.addView(testOutput,lpTop());
         test.setOnClickListener(v->{test.setEnabled(false);test.setText("در حال آزمایش...");testOutput.setText("آزمایش روی گوشی در حال اجراست؛ لطفاً چند لحظه صبر کنید...");new Thread(()->{String report=runTsetmcDiagnostics();runOnUiThread(()->{testOutput.setText(report);test.setEnabled(true);test.setText("تکرار آزمایش");});}).start();});
+        root.addView(heading("آزمایش قوی بارگذاری خود ویجت"),lpTop());
+        root.addView(label("این آزمایش سه مرحله دارد. هر مرحله را روی همان ویجت اعمال کن و ببین لانچر شیائومی آن را نشان می‌دهد یا نه. مرحله آخر ویجت اصلی را برمی‌گرداند."),lp());
+        Button basicWidgetTest=new Button(this);
+        basicWidgetTest.setText("مرحله ۱: ویجت بسیار ساده");
+        basicWidgetTest.setOnClickListener(v->applyWidgetTest(R.layout.widget_test_basic,"مرحله ۱ - فقط یک TextView"));
+        root.addView(basicWidgetTest,lpTop());
+        Button rowsWidgetTest=new Button(this);
+        rowsWidgetTest.setText("مرحله ۲: آزمایش ۷ ردیف و چیدمان");
+        rowsWidgetTest.setOnClickListener(v->applyWidgetTest(R.layout.widget_test_rows,"مرحله ۲ - هفت ردیف و ۲۱ متن"));
+        root.addView(rowsWidgetTest,lpTop());
+        Button restoreWidget=new Button(this);
+        restoreWidget.setText("مرحله ۳: بازگرداندن ویجت اصلی");
+        restoreWidget.setOnClickListener(v->{
+            if(widgetId>0){
+                AppWidgetManager.getInstance(this).updateAppWidget(widgetId,TgjuWidgetProvider.buildViews(this,widgetId));
+                TgjuWidgetProvider.recordDiagnostic(this,"بازگردانی قالب اصلی با buildViews؛ widgetId="+widgetId,null);
+                android.widget.Toast.makeText(this,"قالب اصلی ارسال شد؛ صفحه اصلی را بررسی کن.",android.widget.Toast.LENGTH_LONG).show();
+            }else android.widget.Toast.makeText(this,"شناسه ویجت پیدا نشد؛ تنظیمات را از خود ویجت باز کن.",android.widget.Toast.LENGTH_LONG).show();
+        });
+        root.addView(restoreWidget,lpTop());
         root.addView(heading("عیب‌یابی خطای بارگذاری ویجت"),lpTop());
         root.addView(label("اگر هنگام افزودن ویجت پیام خطا می‌بینی، اینجا گزارش فنی گوشی ثبت می‌شود."),lp());
         TextView diagnosticOutput=new TextView(this);
@@ -112,6 +133,22 @@ public class WidgetSettingsActivity extends Activity {
         diagnosticButtons.addView(copyDiagnostic,new LinearLayout.LayoutParams(0,-2,1));
         root.addView(diagnosticButtons,lpTop());
         Button save=new Button(this);save.setText("ذخیره");save.setOnClickListener(v->save());root.addView(save,lpTop());setContentView(scroll);
+    }
+
+    private void applyWidgetTest(int layoutId,String stage){
+        if(widgetId<=0){
+            android.widget.Toast.makeText(this,"شناسه ویجت پیدا نشد؛ تنظیمات را از خود ویجت باز کن.",android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        try{
+            RemoteViews testViews=new RemoteViews(getPackageName(),layoutId);
+            AppWidgetManager.getInstance(this).updateAppWidget(widgetId,testViews);
+            TgjuWidgetProvider.recordDiagnostic(this,stage+"؛ ارسال RemoteViews موفق؛ widgetId="+widgetId,null);
+            android.widget.Toast.makeText(this,stage+" ارسال شد؛ صفحه اصلی را بررسی کن.",android.widget.Toast.LENGTH_LONG).show();
+        }catch(Throwable error){
+            TgjuWidgetProvider.recordDiagnostic(this,stage+"؛ خطا هنگام ارسال؛ widgetId="+widgetId,error);
+            android.widget.Toast.makeText(this,"خطا هنگام اجرای آزمایش؛ گزارش عیب‌یابی را ببین.",android.widget.Toast.LENGTH_LONG).show();
+        }
     }
 
     private String runTsetmcDiagnostics(){
