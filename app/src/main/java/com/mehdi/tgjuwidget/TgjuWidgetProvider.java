@@ -118,17 +118,12 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         int metaWidth=p.getInt("metaWidth",40),metaLayout=p.getInt("metaLayout",0),pctWidth=p.getInt("pctWidth",40),timeWidth=p.getInt("timeWidth",40);
         int namePosition=p.getInt("namePosition",1);
         int selectedCount=0; for(int i=0;i<SLOT_COUNT;i++) if(!p.getString("key"+i,i<5?DEFAULT_KEYS[i]:"").isEmpty()) selectedCount++;
-        int noScrollLimit=p.getInt("noScrollLimit",6);
-        boolean scrollMode=selectedCount>noScrollLimit;
+        int displayCount=Math.max(5,Math.min(7,p.getInt("displayCount",Math.max(5,Math.min(7,selectedCount)))));
         v.setInt(R.id.root,"setBackgroundColor",bg); v.setViewPadding(R.id.root,pad,pad,pad,pad);
-        v.setViewVisibility(R.id.rowsStatic,scrollMode?View.GONE:View.VISIBLE);
-        v.setViewVisibility(R.id.rowsList,scrollMode?View.VISIBLE:View.GONE);
-        if(android.os.Build.VERSION.SDK_INT>=31){
-            for(int i=0;i<SLOT_COUNT;i++) v.setViewLayoutHeight(ROW_IDS[i],scrollMode?30:0,android.util.TypedValue.COMPLEX_UNIT_DIP);
-        }
+        v.setViewVisibility(R.id.rowsStatic,View.VISIBLE);
         for(int i=0;i<SLOT_COUNT;i++){
             String selectedKey=p.getString("key"+i,i<5?DEFAULT_KEYS[i]:"");
-            v.setViewVisibility(ROW_IDS[i],selectedKey.isEmpty()?View.GONE:View.VISIBLE);
+            v.setViewVisibility(ROW_IDS[i],i<displayCount&&!selectedKey.isEmpty()?View.VISIBLE:View.GONE);
             v.setTextViewTextSize(PRICE_IDS[i],2,ps);
             v.setTextViewTextSize(PRICE_INLINE_IDS[i],2,ps);
             v.setTextViewTextSize(PRICE_VERTICAL_IDS[i],2,ps);
@@ -164,7 +159,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setViewVisibility(PCT_IDS[i],showPct?View.VISIBLE:View.GONE);
             v.setViewVisibility(TIME_IDS[i],showTime?View.VISIBLE:View.GONE);
         }
-        // Up to six rows fill the available height. More than six rows scroll internally.
+        // The selected five, six, or seven static rows share the available height equally.
         // The layout itself defines the three columns for right-title mode:
         // value | percentage/time | fixed-width title.
         for(int i=0;i<SLOT_COUNT;i++){
@@ -183,8 +178,6 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         Intent r=new Intent(c,TgjuWidgetProvider.class).setAction(ACTION_REFRESH).setData(Uri.parse("tgju://refresh/"+id));
         PendingIntent rp=PendingIntent.getBroadcast(c,id,r,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         v.setOnClickPendingIntent(R.id.root,rp);
-        // In scroll mode the ListView consumes taps; its row template routes normal taps to refresh.
-        v.setPendingIntentTemplate(R.id.rowsList,rp);
 
         Intent s=new Intent(c,WidgetSettingsActivity.class).setAction("com.mehdi.tgjuwidget.SETTINGS").setData(Uri.parse("tgju://settings/"+id)).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id);
         PendingIntent sp=PendingIntent.getActivity(c,id+10000,s,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
@@ -193,7 +186,6 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setOnClickPendingIntent(PCT_IDS[i],sp);
             v.setOnClickPendingIntent(TIME_IDS[i],sp);
         }
-        setListItems(c,v,id,null);
         return v;
     }
 
@@ -467,7 +459,6 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         p.edit().putBoolean("refreshFailed",!ok).putLong("refreshFailedAt",failedAt).apply();
         v.setViewVisibility(REFRESH_PROGRESS_ID,View.GONE);
         v.setViewVisibility(REFRESH_FAILED_ID,ok?View.GONE:View.VISIBLE);
-        setListItems(c,v,id,d);
         m.updateAppWidget(id,v);
     }
 
@@ -602,79 +593,4 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
     }
     private static int parseNum(String s){try{String x=s.replace('۰','0').replace('۱','1').replace('۲','2').replace('۳','3').replace('۴','4').replace('۵','5').replace('۶','6').replace('۷','7').replace('۸','8').replace('۹','9').replaceAll("[^0-9]","");return Integer.parseInt(x);}catch(Exception e){return 0;}}
     private static int month(String s){String[]m={"فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"};for(int i=0;i<m.length;i++)if(s.contains(m[i]))return i+1;return 0;}
-    // Native RemoteViews collection: ListView is supported in app widgets and scrolls internally.
-    private static void setListItems(Context c,RemoteViews widget,int id,Map<String,JSONObject> data){
-        if(android.os.Build.VERSION.SDK_INT<31)return;
-        android.content.SharedPreferences p=c.getSharedPreferences("widget_"+id,Context.MODE_PRIVATE);
-        int count=0;
-        for(int i=0;i<SLOT_COUNT;i++)if(!p.getString("key"+i,i<5?DEFAULT_KEYS[i]:"").isEmpty())count++;
-        if(count<=p.getInt("noScrollLimit",6))return;
-        boolean en="en".equals(p.getString("lang","fa"));
-        boolean showNames=p.getBoolean("showNames",true),showPct=p.getBoolean("showPct",true),showTime=p.getBoolean("showTime",true);
-        int namePosition=p.getInt("namePosition",1),muted=p.getInt("mutedColor",Color.LTGRAY),metaWidth=p.getInt("metaWidth",40),metaLayout=p.getInt("metaLayout",0),pctWidth=p.getInt("pctWidth",40),timeWidth=p.getInt("timeWidth",40);
-        float ps=p.getInt("priceSize",18),pctSize=p.getInt("pctSize",10),ts=p.getInt("timeSize",8),ns=p.getInt("nameSize",8);
-        RemoteViews.RemoteCollectionItems.Builder builder=new RemoteViews.RemoteCollectionItems.Builder();
-        long itemId=0;
-        for(int i=0;i<SLOT_COUNT;i++){
-            String k=p.getString("key"+i,i<5?DEFAULT_KEYS[i]:"");
-            if(k.isEmpty())continue;
-            JSONObject o=data==null?null:data.get(k);
-            String price=p.getString("lastPrice"+i,"—"),pct=p.getString("lastPct"+i,"—"),time=p.getString("lastTime"+i,"—");
-            int valueColor=p.getInt("lastColor"+i,Color.LTGRAY),timeTextColor=p.getInt("lastTimeColor"+i,valueColor);
-            if(o!=null){
-                price=price(o,k);double dp=o.optDouble("dp",Double.NaN);String dt=o.optString("dt","");
-                if(!Double.isNaN(dp)){pct=percent(dp,en);valueColor="high".equalsIgnoreCase(dt)?GREEN:"low".equalsIgnoreCase(dt)?RED:YELLOW;}
-                boolean stale=isTsetmcKey(k)&&o.optBoolean("stale",false);
-                if(stale)valueColor=YELLOW;
-                String rawTime=o.optString("t","—");if(stale&&isTsetmcKey(k)){String staleDate="tsetmc_index_total".equals(k)?o.optString("dEven",""):o.optString("finalLastDate","");time=formatTsetmcDate(staleDate,p.getInt("dateFormat",0),p.getInt("dateOrder",0));if(time.isEmpty())time="—";}else{time=formatTimeOrDate(rawTime,p.getInt("dateFormat",0),p.getInt("dateOrder",0),en);}timeTextColor=stale?YELLOW:timeColor(rawTime,valueColor);
-                p.edit().putString("lastPrice"+i,price).putString("lastPct"+i,pct).putString("lastTime"+i,time).putInt("lastColor"+i,valueColor).putInt("lastTimeColor"+i,timeTextColor).apply();
-            }
-            RemoteViews row=new RemoteViews(c.getPackageName(),R.layout.widget_item);
-            row.setOnClickFillInIntent(R.id.itemRow,new Intent());
-            Intent openSettings=new Intent().putExtra("openSettings",true);
-            row.setOnClickFillInIntent(R.id.pct,openSettings);
-            row.setOnClickFillInIntent(R.id.time,openSettings);
-            row.setViewLayoutHeight(R.id.itemRow,30,android.util.TypedValue.COMPLEX_UNIT_DIP);
-            row.setTextViewTextSize(R.id.price,2,ps);row.setTextViewTextSize(R.id.priceInline,2,ps);row.setTextViewTextSize(R.id.priceVertical,2,ps);row.setTextViewTextSize(R.id.priceRight,2,ps);
-            row.setTextViewTextSize(R.id.name,2,ns);row.setTextViewTextSize(R.id.nameInline,2,ns);row.setTextViewTextSize(R.id.nameVertical,2,ns);row.setTextViewTextSize(R.id.nameRight,2,ns);
-            row.setTextViewTextSize(R.id.pct,2,pctSize);row.setTextViewTextSize(R.id.time,2,ts);
-            row.setViewLayoutWidth(R.id.meta,metaLayout==1?pctWidth+timeWidth:metaWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
-            // Do not pass MATCH_PARENT (-1) with COMPLEX_UNIT_DIP. Android
-            // interprets it as a negative dimension and can reject the widget.
-            if(metaLayout==1){
-                row.setViewLayoutWidth(R.id.pct,pctWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
-                row.setViewLayoutWidth(R.id.time,timeWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
-            }
-            row.setInt(R.id.meta,"setOrientation",metaLayout==1?android.widget.LinearLayout.HORIZONTAL:android.widget.LinearLayout.VERTICAL);
-            int rowGap=p.getInt("rowSpace",0), metaGap=p.getInt("metaGap",0);
-            if(rowGap>0)row.setViewLayoutMargin(R.id.itemRow,RemoteViews.MARGIN_BOTTOM,rowGap,android.util.TypedValue.COMPLEX_UNIT_DIP);
-            if(metaGap!=0)row.setViewLayoutMargin(R.id.pct,RemoteViews.MARGIN_BOTTOM,metaGap,android.util.TypedValue.COMPLEX_UNIT_DIP);
-            String name=showNames?nameFor(k,en):"";
-            row.setTextViewText(R.id.name,name);row.setTextViewText(R.id.nameInline,name);row.setTextViewText(R.id.nameVertical,name);row.setTextViewText(R.id.nameRight,name);
-            int nameColor=o!=null&&isTsetmcKey(k)&&o.optBoolean("stale",false)?YELLOW:muted;
-            row.setTextColor(R.id.name,nameColor);row.setTextColor(R.id.nameInline,nameColor);row.setTextColor(R.id.nameVertical,nameColor);row.setTextColor(R.id.nameRight,nameColor);row.setTextColor(R.id.time,timeTextColor);
-            row.setTextViewText(R.id.price,digits(price,en));row.setTextColor(R.id.price,valueColor);
-            row.setTextViewText(R.id.priceInline,digits(price,en));row.setTextColor(R.id.priceInline,valueColor);
-            row.setTextViewText(R.id.priceVertical,digits(price,en));row.setTextColor(R.id.priceVertical,valueColor);
-            row.setTextViewText(R.id.priceRight,digits(price,en));row.setTextColor(R.id.priceRight,valueColor);
-            row.setTextViewText(R.id.pct,digits(pct,en));row.setTextColor(R.id.pct,timeTextColor);row.setTextViewText(R.id.time,digits(time,en));
-            row.setViewVisibility(R.id.name,View.GONE);
-            row.setViewVisibility(R.id.nameInline,showNames&&namePosition==1?View.VISIBLE:View.GONE);
-            row.setViewVisibility(R.id.nameVertical,showNames&&namePosition==2?View.VISIBLE:View.GONE);
-            row.setViewVisibility(R.id.nameRight,showNames&&namePosition==3?View.VISIBLE:View.GONE);
-            row.setViewVisibility(R.id.price,namePosition==0?View.VISIBLE:View.GONE);
-            row.setViewVisibility(R.id.priceInline,namePosition==1?View.VISIBLE:View.GONE);
-            row.setViewVisibility(R.id.priceVertical,namePosition==2?View.VISIBLE:View.GONE);
-            row.setViewVisibility(R.id.priceRight,namePosition==3?View.VISIBLE:View.GONE);
-            row.setViewVisibility(R.id.pct,showPct?View.VISIBLE:View.GONE);row.setViewVisibility(R.id.time,showTime?View.VISIBLE:View.GONE);
-            row.setInt(R.id.itemRow,"setLayoutDirection",View.LAYOUT_DIRECTION_LTR);
-            row.setInt(R.id.meta,"setGravity",android.view.Gravity.CENTER_VERTICAL|android.view.Gravity.RIGHT);
-            row.setInt(R.id.pct,"setGravity",metaLayout==1?android.view.Gravity.CENTER_VERTICAL|android.view.Gravity.RIGHT:android.view.Gravity.RIGHT);
-            row.setInt(R.id.time,"setGravity",metaLayout==1?android.view.Gravity.CENTER_VERTICAL|android.view.Gravity.RIGHT:android.view.Gravity.RIGHT);
-            row.setInt(R.id.pct,"setGravity",android.view.Gravity.RIGHT);row.setInt(R.id.nameRight,"setGravity",android.view.Gravity.RIGHT|android.view.Gravity.CENTER_VERTICAL);row.setInt(R.id.time,"setGravity",android.view.Gravity.END);
-            builder.addItem(itemId++,row);
-        }
-        widget.setRemoteAdapter(R.id.rowsList,builder.build());
-    }
-
 }
