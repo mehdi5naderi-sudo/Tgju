@@ -266,7 +266,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             item.put("t",clock.substring(0,2)+":"+clock.substring(2,4)+":"+clock.substring(4,6));
             item.put("indexChange",pctSigned);
             item.put("dEven",normalizeTsetmcDate(root.opt("dEven")));
-            item.put("xPhNivJIdx004",reference);
+            item.put("xPhNivJIdx004",root.optDouble("xPhNivJIdx004",0));
             item.put("xPbNivJIdx004",root.optDouble("xPbNivJIdx004",0));
             item.put("last",root.optBoolean("last",false));
             return item;
