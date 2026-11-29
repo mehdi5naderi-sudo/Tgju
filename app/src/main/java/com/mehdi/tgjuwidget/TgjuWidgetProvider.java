@@ -119,6 +119,9 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         int namePosition=p.getInt("namePosition",1);
         int selectedCount=0; for(int i=0;i<SLOT_COUNT;i++) if(!p.getString("key"+i,i<5?DEFAULT_KEYS[i]:"").isEmpty()) selectedCount++;
         int displayCount=Math.max(5,Math.min(7,p.getInt("displayCount",Math.max(5,Math.min(7,selectedCount)))));
+        // Scale row typography with the selected row count so seven rows remain readable in the same widget area.
+        float sizeScale=5f/displayCount;
+        ps*=sizeScale; pct*=sizeScale; ts*=sizeScale; ns*=sizeScale;
         v.setInt(R.id.root,"setBackgroundColor",bg); v.setViewPadding(R.id.root,pad,pad,pad,pad);
         v.setViewVisibility(R.id.rowsStatic,View.VISIBLE);
         for(int i=0;i<SLOT_COUNT;i++){
