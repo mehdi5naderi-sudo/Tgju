@@ -255,7 +255,14 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             if(root==null)return null;
             double value=root.optDouble("xDrNivJIdx004",0);
             if(value<=0)return null;
-            double reference=root.optDouble("xPhNivJIdx004",0);
+            // The first valid intraday value is the day's opening/reference index.
+            double reference=0;
+            for(int i=0;i<history.length();i++){
+                JSONObject candidate=history.optJSONObject(i);
+                if(candidate==null)continue;
+                double opening=candidate.optDouble("xDrNivJIdx004",0);
+                if(opening>0){reference=opening;break;}
+            }
             double change=reference>0?value-reference:0;
             double pct=reference>0?Math.abs(change/reference*100.0):0;
             JSONObject item=new JSONObject();
