@@ -116,6 +116,17 @@ public class WidgetSettingsActivity extends Activity {
             }else android.widget.Toast.makeText(this,"شناسه ویجت پیدا نشد؛ تنظیمات را از خود ویجت باز کن.",android.widget.Toast.LENGTH_LONG).show();
         });
         root.addView(restoreWidget,lpTop());
+        root.addView(label("آزمایش مرحله‌ای دستورات buildViews"),lpTop());
+        root.addView(label("این مراحل دستورات اصلی را کم‌کم اضافه می‌کنند تا عامل خطا مشخص شود."),lp());
+        for(int stage=5;stage<=10;stage++){
+            final int testStage=stage;
+            Button b=new Button(this);
+            String[] labels={"","","","","","مرحله ۵: پس‌زمینه و نمایش ردیف‌ها","مرحله ۶: اندازه نوشته‌ها","مرحله ۷: عرض و فاصله‌ها","مرحله ۸: رنگ و مخفی/نمایش","مرحله ۹: تنظیم تراز متن‌ها","مرحله ۱۰: کلیک‌ها و PendingIntent"};
+            b.setText(labels[stage]);
+            b.setOnClickListener(v->applyBuildViewsStage(testStage));
+            root.addView(b,lpTop());
+        }
+
         root.addView(heading("عیب‌یابی خطای بارگذاری ویجت"),lpTop());
         root.addView(label("اگر هنگام افزودن ویجت پیام خطا می‌بینی، اینجا گزارش فنی گوشی ثبت می‌شود."),lp());
         TextView diagnosticOutput=new TextView(this);
@@ -142,6 +153,98 @@ public class WidgetSettingsActivity extends Activity {
         diagnosticButtons.addView(copyDiagnostic,new LinearLayout.LayoutParams(0,-2,1));
         root.addView(diagnosticButtons,lpTop());
         Button save=new Button(this);save.setText("ذخیره");save.setOnClickListener(v->save());root.addView(save,lpTop());setContentView(scroll);
+    }
+
+
+    private void applyBuildViewsStage(int stage){
+        try{
+            RemoteViews v=new RemoteViews(getPackageName(),R.layout.widget);
+            android.content.SharedPreferences p=getSharedPreferences("widget_"+widgetId,Context.MODE_PRIVATE);
+            int muted=p.getInt("mutedColor",Color.LTGRAY),pad=p.getInt("padding",4);
+            float ps=p.getInt("priceSize",18),pct=p.getInt("pctSize",10),ts=p.getInt("timeSize",8),ns=p.getInt("nameSize",8);
+            int count=Math.max(5,Math.min(7,p.getInt("displayCount",5)));
+            int[] rows={R.id.row1,R.id.row2,R.id.row3,R.id.row4,R.id.row5,R.id.row6,R.id.row7,R.id.row8,R.id.row9};
+            int[] prices={R.id.price1,R.id.price2,R.id.price3,R.id.price4,R.id.price5,R.id.price6,R.id.price7,R.id.price8,R.id.price9};
+            int[] inlinePrices={R.id.priceInline1,R.id.priceInline2,R.id.priceInline3,R.id.priceInline4,R.id.priceInline5,R.id.priceInline6,R.id.priceInline7,R.id.priceInline8,R.id.priceInline9};
+            int[] verticalPrices={R.id.priceVertical1,R.id.priceVertical2,R.id.priceVertical3,R.id.priceVertical4,R.id.priceVertical5,R.id.priceVertical6,R.id.priceVertical7,R.id.priceVertical8,R.id.priceVertical9};
+            int[] rightPrices={R.id.priceRight1,R.id.priceRight2,R.id.priceRight3,R.id.priceRight4,R.id.priceRight5,R.id.priceRight6,R.id.priceRight7,R.id.priceRight8,R.id.priceRight9};
+            int[] names={R.id.name1,R.id.name2,R.id.name3,R.id.name4,R.id.name5,R.id.name6,R.id.name7,R.id.name8,R.id.name9};
+            int[] inlineNames={R.id.nameInline1,R.id.nameInline2,R.id.nameInline3,R.id.nameInline4,R.id.nameInline5,R.id.nameInline6,R.id.nameInline7,R.id.nameInline8,R.id.nameInline9};
+            int[] verticalNames={R.id.nameVertical1,R.id.nameVertical2,R.id.nameVertical3,R.id.nameVertical4,R.id.nameVertical5,R.id.nameVertical6,R.id.nameVertical7,R.id.nameVertical8,R.id.nameVertical9};
+            int[] rightNames={R.id.nameRight1,R.id.nameRight2,R.id.nameRight3,R.id.nameRight4,R.id.nameRight5,R.id.nameRight6,R.id.nameRight7,R.id.nameRight8,R.id.nameRight9};
+            int[] pcts={R.id.pct1,R.id.pct2,R.id.pct3,R.id.pct4,R.id.pct5,R.id.pct6,R.id.pct7,R.id.pct8,R.id.pct9};
+            int[] times={R.id.time1,R.id.time2,R.id.time3,R.id.time4,R.id.time5,R.id.time6,R.id.time7,R.id.time8,R.id.time9};
+            int[] metas={R.id.meta1,R.id.meta2,R.id.meta3,R.id.meta4,R.id.meta5,R.id.meta6,R.id.meta7,R.id.meta8,R.id.meta9};
+            int[] colors={R.id.price1,R.id.price2,R.id.price3,R.id.price4,R.id.price5,R.id.price6,R.id.price7,R.id.price8,R.id.price9};
+            v.setInt(R.id.root,"setBackgroundColor",p.getInt("bgColor",Color.BLACK));
+            v.setViewPadding(R.id.root,pad,pad,pad,pad);
+            v.setViewVisibility(R.id.rowsStatic,View.VISIBLE);
+            for(int i=0;i<9;i++)v.setViewVisibility(rows[i],i<count?View.VISIBLE:View.GONE);
+            if(stage>=6){
+                for(int i=0;i<9;i++){
+                    v.setTextViewTextSize(prices[i],2,ps);v.setTextViewTextSize(inlinePrices[i],2,ps);
+                    v.setTextViewTextSize(verticalPrices[i],2,ps);v.setTextViewTextSize(rightPrices[i],2,ps);
+                    v.setTextViewTextSize(names[i],2,ns);v.setTextViewTextSize(inlineNames[i],2,ns);
+                    v.setTextViewTextSize(verticalNames[i],2,ns);v.setTextViewTextSize(rightNames[i],2,ns);
+                    v.setTextViewTextSize(pcts[i],2,pct);v.setTextViewTextSize(times[i],2,ts);
+                }
+            }
+            if(stage>=7){
+                int metaLayout=p.getInt("metaLayout",0),metaWidth=p.getInt("metaWidth",40);
+                int pctWidth=p.getInt("pctWidth",40),timeWidth=p.getInt("timeWidth",40);
+                for(int i=0;i<9;i++){
+                    if(android.os.Build.VERSION.SDK_INT>=31){
+                        v.setViewLayoutWidth(metas[i],metaLayout==1?pctWidth+timeWidth:metaWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
+                        if(metaLayout==1){v.setViewLayoutWidth(pcts[i],pctWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);v.setViewLayoutWidth(times[i],timeWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);}
+                    }
+                    v.setInt(metas[i],"setOrientation",metaLayout==1?android.widget.LinearLayout.HORIZONTAL:android.widget.LinearLayout.VERTICAL);
+                    int gap=p.getInt("rowSpace",0),metaGap=p.getInt("metaGap",0);
+                    if(gap>0)v.setViewLayoutMargin(rows[i],RemoteViews.MARGIN_BOTTOM,gap,android.util.TypedValue.COMPLEX_UNIT_DIP);
+                    if(metaGap!=0)v.setViewLayoutMargin(pcts[i],RemoteViews.MARGIN_BOTTOM,metaGap,android.util.TypedValue.COMPLEX_UNIT_DIP);
+                }
+            }
+            if(stage>=8){
+                boolean showPct=p.getBoolean("showPct",true),showTime=p.getBoolean("showTime",true),showNames=p.getBoolean("showNames",true);
+                int pos=p.getInt("namePosition",1);
+                for(int i=0;i<9;i++){
+                    v.setTextColor(names[i],muted);v.setTextColor(rightNames[i],muted);v.setTextColor(times[i],muted);
+                    v.setViewVisibility(names[i],View.GONE);
+                    v.setViewVisibility(inlineNames[i],showNames&&pos==1?View.VISIBLE:View.GONE);
+                    v.setViewVisibility(verticalNames[i],showNames&&pos==2?View.VISIBLE:View.GONE);
+                    v.setViewVisibility(rightNames[i],showNames&&pos==3?View.VISIBLE:View.GONE);
+                    v.setViewVisibility(prices[i],View.GONE);
+                    v.setViewVisibility(inlinePrices[i],pos==1?View.VISIBLE:View.GONE);
+                    v.setViewVisibility(verticalPrices[i],pos==2?View.VISIBLE:View.GONE);
+                    v.setViewVisibility(rightPrices[i],pos==3?View.VISIBLE:View.GONE);
+                    v.setViewVisibility(pcts[i],showPct?View.VISIBLE:View.GONE);
+                    v.setViewVisibility(times[i],showTime?View.VISIBLE:View.GONE);
+                }
+            }
+            if(stage>=9){
+                for(int i=0;i<9;i++){
+                    v.setInt(rows[i],"setLayoutDirection",View.LAYOUT_DIRECTION_LTR);
+                    v.setInt(metas[i],"setGravity",android.view.Gravity.CENTER_VERTICAL|android.view.Gravity.RIGHT);
+                    v.setInt(pcts[i],"setGravity",android.view.Gravity.RIGHT);
+                    v.setInt(times[i],"setGravity",android.view.Gravity.RIGHT);
+                    v.setInt(rightNames[i],"setGravity",android.view.Gravity.RIGHT|android.view.Gravity.CENTER_VERTICAL);
+                    v.setInt(times[i],"setGravity",android.view.Gravity.END);
+                }
+            }
+            if(stage>=10){
+                Intent r=new Intent(this,TgjuWidgetProvider.class).setAction("com.mehdi.tgjuwidget.REFRESH").setData(android.net.Uri.parse("tgju://refresh/"+widgetId));
+                PendingIntent rp=PendingIntent.getBroadcast(this,widgetId,r,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+                v.setOnClickPendingIntent(R.id.root,rp);
+                Intent si=new Intent(this,WidgetSettingsActivity.class).setAction("com.mehdi.tgjuwidget.SETTINGS").setData(android.net.Uri.parse("tgju://settings/"+widgetId)).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,widgetId);
+                PendingIntent sp=PendingIntent.getActivity(this,widgetId+10000,si,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+                for(int i=0;i<9;i++){v.setOnClickPendingIntent(pcts[i],sp);v.setOnClickPendingIntent(times[i],sp);}
+            }
+            AppWidgetManager.getInstance(this).updateAppWidget(widgetId,v);
+            TgjuWidgetProvider.recordDiagnostic(this,"آزمایش buildViews مرحله "+stage+" ارسال شد؛ widgetId="+widgetId,null);
+            android.widget.Toast.makeText(this,"مرحله "+stage+" ارسال شد؛ صفحه اصلی را بررسی کن.",android.widget.Toast.LENGTH_LONG).show();
+        }catch(Throwable error){
+            TgjuWidgetProvider.recordDiagnostic(this,"خطا در ساخت آزمایش buildViews مرحله "+stage,error);
+            android.widget.Toast.makeText(this,"خطا؛ گزارش عیب‌یابی را بررسی کن.",android.widget.Toast.LENGTH_LONG).show();
+        }
     }
 
     private void applyWidgetTest(int layoutId,String stage){
