@@ -217,7 +217,6 @@
         <TextView android:id="@+id/nameRight9" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="8sp" android:maxLines="1" android:ellipsize="end"/>
     </LinearLayout>
     </LinearLayout>
-    <ListView android:id="@+id/rowsList" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="@android:color/transparent" android:dividerHeight="0dp" android:scrollbars="vertical" />
 
     </LinearLayout>
 </FrameLayout>
