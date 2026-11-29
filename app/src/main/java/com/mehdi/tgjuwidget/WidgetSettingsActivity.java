@@ -50,7 +50,7 @@ public class WidgetSettingsActivity extends Activity {
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(16),dp(12),dp(16),dp(20));scroll.addView(root);
         root.addView(label("شماره بیلد: "+BuildConfig.BUILD_NUMBER),lpTop());
         root.addView(label("منبع داده‌ها: TGJU و TSETMC"),lpTop());TextView title=label("تنظیمات ویجت TGJU");title.setTextSize(22);title.setTextColor(Color.rgb(64,196,255));root.addView(title,lp());
-        root.addView(label("۵ شاخص اصلی؛ تا ۹ شاخص قابل انتخاب"),lpTop());
+        root.addView(label("۵ شاخص اصلی؛ امکان انتخاب ۶ یا ۷ شاخص"),lpTop());
         root.addView(heading("تعداد شاخص‌های نمایش داده‌شده"),lpTop());
         displayCount=spinner(root,new String[]{"۵ شاخص","۶ شاخص","۷ شاخص"});
         ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,NAMES);
@@ -333,7 +333,7 @@ public class WidgetSettingsActivity extends Activity {
         for(int i=0;i<SLOT_COUNT;i++)to.putString("key"+i,from.getString("key"+i,i<5?KEYS[i]:""));
         to.putInt("priceSize",from.getInt("priceSize",18)).putInt("pctSize",from.getInt("pctSize",10)).putInt("timeSize",from.getInt("timeSize",8)).putInt("refreshSize",from.getInt("refreshSize",7)).putInt("nameSize",from.getInt("nameSize",8));
         to.putString("lang",from.getString("lang","fa")).putInt("dateFormat",from.getInt("dateFormat",0)).putInt("dateOrder",from.getInt("dateOrder",0));
-        to.putBoolean("showNames",from.getBoolean("showNames",true)).putInt("namePosition",from.getInt("namePosition",0)).putInt("metaWidth",from.getInt("metaWidth",40)).putInt("metaLayout",from.getInt("metaLayout",0)).putInt("timeWidth",from.getInt("timeWidth",40)).putInt("pctWidth",from.getInt("pctWidth",40)).putBoolean("showPct",from.getBoolean("showPct",true)).putBoolean("showTime",from.getBoolean("showTime",true)).putBoolean("showRefresh",from.getBoolean("showRefresh",true)).putInt("displayCount",from.getInt("displayCount",6));
+        to.putBoolean("showNames",from.getBoolean("showNames",true)).putInt("namePosition",from.getInt("namePosition",0)).putInt("metaWidth",from.getInt("metaWidth",40)).putInt("metaLayout",from.getInt("metaLayout",0)).putInt("timeWidth",from.getInt("timeWidth",40)).putInt("pctWidth",from.getInt("pctWidth",40)).putBoolean("showPct",from.getBoolean("showPct",true)).putBoolean("showTime",from.getBoolean("showTime",true)).putBoolean("showRefresh",from.getBoolean("showRefresh",true)).putInt("displayCount",from.getInt("displayCount",5));
         to.putInt("bgColor",from.getInt("bgColor",Color.BLACK)).putInt("bgAlpha",from.getInt("bgAlpha",100)).putInt("mutedColor",from.getInt("mutedColor",Color.LTGRAY)).putInt("rowSpace",from.getInt("rowSpace",0)).putInt("metaGap",from.getInt("metaGap",0)).putInt("padding",from.getInt("padding",4)).apply();
     }
 }
