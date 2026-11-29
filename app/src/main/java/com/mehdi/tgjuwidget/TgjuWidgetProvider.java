@@ -300,7 +300,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         android.content.SharedPreferences cache=c.getSharedPreferences("tsetmc_index_cache",Context.MODE_PRIVATE);
         if(afterCutoff&&today.equals(cache.getString("frozenDay",""))){
             String saved=cache.getString("data","");
-            if(!saved.isEmpty())return decorateIndexDate(new JSONObject(saved),today);
+            if(!saved.isEmpty())return markCachedIndexFallback(decorateIndexDate(new JSONObject(saved),today));
         }
         JSONObject fresh=null;
         try{fresh=fetchTsetmcIndex();}catch(Exception ignored){}
@@ -316,9 +316,14 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         String saved=cache.getString("data","");
         if(!saved.isEmpty()){
             if(afterCutoff)cache.edit().putString("frozenDay",today).apply();
-            return decorateIndexDate(new JSONObject(saved),today);
+            return markCachedIndexFallback(decorateIndexDate(new JSONObject(saved),today));
         }
         return null;
+    }
+
+    private static JSONObject markCachedIndexFallback(JSONObject item)throws Exception{
+        item.put("cachedFallback",true);
+        return item;
     }
 
     private static JSONObject decorateIndexDate(JSONObject item,String today)throws Exception{
@@ -384,7 +389,10 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
     }
 
     private static boolean hasAny(String[] keys,Map<String,JSONObject> data){
-        for(String k:keys)if(data.containsKey(k))return true;
+        for(String k:keys){
+            JSONObject item=data.get(k);
+            if(item!=null&&!item.optBoolean("cachedFallback",false))return true;
+        }
         return false;
     }
 
