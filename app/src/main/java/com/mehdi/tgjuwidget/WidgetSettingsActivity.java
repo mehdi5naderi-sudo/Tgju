@@ -1,6 +1,7 @@
 package com.mehdi.tgjuwidget;
 
 import android.app.Activity;
+import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
