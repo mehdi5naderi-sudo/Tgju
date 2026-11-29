@@ -227,10 +227,11 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
                 ||"tsetmc_index_total".equals(key);
     }
 
+    // Read the intraday history endpoint; use its final record as the current index.
     private static JSONObject fetchTsetmcIndex()throws Exception{
         HttpURLConnection con=null;
         try{
-            URL url=new URL("https://cdn.tsetmc.com/api/Index/GetIndexB1LastAll/SelectedIndexes/1?_="+System.currentTimeMillis());
+            URL url=new URL("https://cdn.tsetmc.com/api/Index/GetIndexB1LastDay/32097828799138957?_="+System.currentTimeMillis());
             con=(HttpURLConnection)url.openConnection();
             con.setRequestMethod("GET");
             con.setConnectTimeout(15000);
@@ -244,61 +245,50 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             con.setRequestProperty("Cache-Control","no-cache");
             if(con.getResponseCode()!=200)return null;
             JSONObject response=new JSONObject(read(con));
-            JSONArray indexes=response.optJSONArray("indexB1");
-            if(indexes==null)return null;
-            for(int i=0;i<indexes.length();i++){
-                JSONObject root=indexes.optJSONObject(i);
-                if(root==null||!"32097828799138957".equals(root.optString("insCode","")))continue;
-                double value=root.optDouble("xDrNivJIdx004",0);
-                if(value<=0)return null;
-                double change=root.optDouble("indexChange",0);
-                double pct=root.optDouble("xVarIdxJRfV",0);
-                JSONObject item=new JSONObject();
-                item.put("p",String.valueOf(value));
-                item.put("dp",Math.abs(pct));
-                item.put("dt",change>0?"high":change<0?"low":"");
-                int rawTime=root.optInt("hEven",0);
-                String clock=String.format(Locale.US,"%06d",rawTime);
-                item.put("t",clock.substring(0,2)+":"+clock.substring(2,4)+":"+clock.substring(4,6));
-                item.put("indexChange",change);
-                String indexDate=normalizeTsetmcDate(root.opt("dEven"));
-                if(indexDate.isEmpty())indexDate=normalizeTsetmcDate(root.opt("date"));
-                                item.put("dEven",indexDate);
-                return item;
+            JSONArray history=response.optJSONArray("indexB1");
+            if(history==null||history.length()==0)return null;
+            JSONObject root=null;
+            for(int i=history.length()-1;i>=0;i--){
+                JSONObject candidate=history.optJSONObject(i);
+                if(candidate!=null){root=candidate;if(candidate.optBoolean("last",false))break;}
             }
-            return null;
+            if(root==null)return null;
+            double value=root.optDouble("xDrNivJIdx004",0);
+            if(value<=0)return null;
+            double reference=root.optDouble("xPhNivJIdx004",0);
+            double change=reference>0?value-reference:0;
+            double pct=reference>0?Math.abs(change/reference*100.0):0;
+            JSONObject item=new JSONObject();
+            item.put("p",String.valueOf(value));
+            item.put("dp",pct);
+            item.put("dt",change>0?"high":change<0?"low":"");
+            int rawTime=root.optInt("hEven",0);
+            String clock=String.format(Locale.US,"%06d",rawTime);
+            item.put("t",clock.substring(0,2)+":"+clock.substring(2,4)+":"+clock.substring(4,6));
+            item.put("indexChange",change);
+            item.put("dEven",normalizeTsetmcDate(root.opt("dEven")));
+            item.put("xPhNivJIdx004",reference);
+            item.put("xPbNivJIdx004",root.optDouble("xPbNivJIdx004",0));
+            item.put("last",root.optBoolean("last",false));
+            return item;
         }finally{if(con!=null)con.disconnect();}
     }
 
-    // Refresh the index until 12:30 Tehran time, then freeze one value for the rest of the day.
+    // No intraday cutoff: refresh from TSETMC on every widget update.
+    // Yellow is determined only by whether the history record's date is today.
     private static JSONObject fetchTsetmcIndexForDay(Context c)throws Exception{
         java.text.SimpleDateFormat dayFormat=new java.text.SimpleDateFormat("yyyyMMdd",Locale.US);
         dayFormat.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Tehran"));
         String today=dayFormat.format(new java.util.Date());
-        java.util.Calendar tehran=java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Tehran"));
-        int minuteOfDay=tehran.get(java.util.Calendar.HOUR_OF_DAY)*60+tehran.get(java.util.Calendar.MINUTE);
-        boolean afterCutoff=minuteOfDay>=12*60+30;
         android.content.SharedPreferences cache=c.getSharedPreferences("tsetmc_index_cache",Context.MODE_PRIVATE);
-        if(afterCutoff&&today.equals(cache.getString("frozenDay",""))){
-            String saved=cache.getString("data","");
-            if(!saved.isEmpty())return markCachedIndexFallback(decorateIndexDate(new JSONObject(saved),today));
-        }
         JSONObject fresh=null;
         try{fresh=fetchTsetmcIndex();}catch(Exception ignored){}
         if(fresh!=null){
-            android.content.SharedPreferences.Editor edit=cache.edit();
-            edit.putString("data",fresh.toString());
-            edit.putString("dataDay",today);
-            if(afterCutoff)edit.putString("frozenDay",today);
-            edit.apply();
+            cache.edit().putString("data",fresh.toString()).putString("dataDay",today).apply();
             return decorateIndexDate(fresh,today);
         }
-        // Keep the previous value if TSETMC has not published a new index date yet.
         String saved=cache.getString("data","");
-        if(!saved.isEmpty()){
-            if(afterCutoff)cache.edit().putString("frozenDay",today).apply();
-            return markCachedIndexFallback(decorateIndexDate(new JSONObject(saved),today));
-        }
+        if(!saved.isEmpty())return markCachedIndexFallback(decorateIndexDate(new JSONObject(saved),today));
         return null;
     }
 
