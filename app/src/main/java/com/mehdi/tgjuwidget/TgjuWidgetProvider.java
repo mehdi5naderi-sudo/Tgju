@@ -49,7 +49,44 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
     private static final int GREEN=Color.rgb(85,200,120), RED=Color.rgb(239,102,102), YELLOW=Color.rgb(229,192,74);
 
     @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){
-        for(int id:ids){m.updateAppWidget(id,buildViews(c,id));refresh(c,new int[]{id});}
+        recordDiagnostic(c,"شروع onUpdate؛ تعداد ویجت‌ها: "+(ids==null?0:ids.length),null);
+        for(int id:ids){
+            try{
+                RemoteViews views=buildViews(c,id);
+                recordDiagnostic(c,"ساخت RemoteViews موفق؛ widgetId="+id,null);
+                m.updateAppWidget(id,views);
+                recordDiagnostic(c,"فراخوانی updateAppWidget بدون خطای فوری؛ widgetId="+id,null);
+                refresh(c,new int[]{id});
+            }catch(Throwable error){
+                recordDiagnostic(c,"خطا هنگام افزودن/به‌روزرسانی ویجت؛ widgetId="+id,error);
+            }
+        }
+    }
+
+    static void recordDiagnostic(Context context,String stage,Throwable error){
+        try{
+            StringBuilder report=new StringBuilder();
+            report.append(new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss",java.util.Locale.US).format(new java.util.Date()));
+            report.append("\\nمرحله: ").append(stage);
+            report.append("\\nAndroid ").append(android.os.Build.VERSION.RELEASE).append(" / API ").append(android.os.Build.VERSION.SDK_INT);
+            report.append("\\nگوشی: ").append(android.os.Build.MANUFACTURER).append(" ").append(android.os.Build.MODEL);
+            if(error!=null){
+                report.append("\\nخطا: ").append(error.getClass().getName()).append(": ").append(error.getMessage());
+                java.io.StringWriter sw=new java.io.StringWriter();
+                error.printStackTrace(new java.io.PrintWriter(sw));
+                report.append("\\nجزئیات:\\n").append(sw.toString());
+            }
+            context.getSharedPreferences("widget_diagnostics",Context.MODE_PRIVATE).edit()
+                    .putString("lastDiagnostic",report.toString()).apply();
+            android.util.Log.e("TGJU_WIDGET_DIAG",report.toString(),error);
+        }catch(Throwable ignored){}
+    }
+
+    public static String getDiagnosticReport(Context context){
+        String saved=context.getSharedPreferences("widget_diagnostics",Context.MODE_PRIVATE)
+                .getString("lastDiagnostic","");
+        if(saved.isEmpty())return "هنوز گزارشی ثبت نشده است. ابتدا یک بار تلاش کن ویجت را اضافه کنی.";
+        return saved;
     }
 
     @Override public void onReceive(Context c,Intent i){
