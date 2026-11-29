@@ -218,23 +218,6 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             }catch(Exception ignored){}
         }
 
-        // The total index uses Kahroba's last-trade date as its single date source.
-        JSONObject indexItem=data.get("tsetmc_index_total");
-        if(indexItem!=null){
-            JSONObject kahrobaItem=data.get("ime_fund_kahroba_tsetmc");
-            if(kahrobaItem==null){
-                try{kahrobaItem=fetchTsetmcPrice("25559236668122210");}catch(Exception ignored){}
-            }
-            if(kahrobaItem!=null){
-                String kahrobaDate=normalizeTsetmcDate(kahrobaItem.opt("finalLastDate"));
-                try{
-                    indexItem.put("dEven",kahrobaDate);
-                    java.text.SimpleDateFormat dayFormat=new java.text.SimpleDateFormat("yyyyMMdd",Locale.US);
-                    dayFormat.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Tehran"));
-                    decorateIndexDate(indexItem,dayFormat.format(new java.util.Date()));
-                }catch(Exception ignored){}
-            }
-        }
         return hasAny(keys,data);
     }
 
