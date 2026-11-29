@@ -104,8 +104,13 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setTextViewTextSize(TIME_IDS[i],2,ts);
             if (android.os.Build.VERSION.SDK_INT >= 31) {
                 v.setViewLayoutWidth(META_IDS[i],metaLayout==1?pctWidth+timeWidth:metaWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
-                v.setViewLayoutWidth(PCT_IDS[i],metaLayout==1?pctWidth:-1,android.util.TypedValue.COMPLEX_UNIT_DIP);
-                v.setViewLayoutWidth(TIME_IDS[i],metaLayout==1?timeWidth:-1,android.util.TypedValue.COMPLEX_UNIT_DIP);
+                // Only apply fixed child widths in horizontal mode. Passing -1 with
+                // COMPLEX_UNIT_DIP is not a valid MATCH_PARENT value in RemoteViews
+                // and can make Android reject the entire widget layout.
+                if (metaLayout == 1) {
+                    v.setViewLayoutWidth(PCT_IDS[i],pctWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
+                    v.setViewLayoutWidth(TIME_IDS[i],timeWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
+                }
             }
             v.setInt(META_IDS[i],"setOrientation",metaLayout==1?android.widget.LinearLayout.HORIZONTAL:android.widget.LinearLayout.VERTICAL);
             if(gap>0)v.setViewLayoutMargin(ROW_IDS[i],RemoteViews.MARGIN_BOTTOM,gap,android.util.TypedValue.COMPLEX_UNIT_DIP);
