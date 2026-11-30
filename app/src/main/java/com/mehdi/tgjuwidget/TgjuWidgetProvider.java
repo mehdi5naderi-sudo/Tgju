@@ -47,8 +47,6 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
     private static final int[] META_VERTICAL_IDS = {R.id.metaVertical1,R.id.metaVertical2,R.id.metaVertical3,R.id.metaVertical4,R.id.metaVertical5,R.id.metaVertical6,R.id.metaVertical7,R.id.metaVertical8,R.id.metaVertical9};
     private static final int[] META_HORIZONTAL_IDS = {R.id.metaHorizontal1,R.id.metaHorizontal2,R.id.metaHorizontal3,R.id.metaHorizontal4,R.id.metaHorizontal5,R.id.metaHorizontal6,R.id.metaHorizontal7,R.id.metaHorizontal8,R.id.metaHorizontal9};
     private static final int[] META_IDS = {R.id.meta1,R.id.meta2,R.id.meta3,R.id.meta4,R.id.meta5,R.id.meta6,R.id.meta7,R.id.meta8,R.id.meta9};
-    private static final int[] SEP_VERTICAL_IDS = {R.id.sepVertical1,R.id.sepVertical2,R.id.sepVertical3,R.id.sepVertical4,R.id.sepVertical5,R.id.sepVertical6,R.id.sepVertical7,R.id.sepVertical8,R.id.sepVertical9};
-    private static final int[] SEP_HORIZONTAL_IDS = {R.id.sepHorizontal1,R.id.sepHorizontal2,R.id.sepHorizontal3,R.id.sepHorizontal4,R.id.sepHorizontal5,R.id.sepHorizontal6,R.id.sepHorizontal7,R.id.sepHorizontal8,R.id.sepHorizontal9};
     private static final int[] ROW_IDS = {R.id.row1,R.id.row2,R.id.row3,R.id.row4,R.id.row5,R.id.row6,R.id.row7,R.id.row8,R.id.row9};
     private static final int REFRESH_PROGRESS_ID = R.id.refreshProgress;
     private static final int REFRESH_FAILED_ID = R.id.refreshFailedLine;
@@ -85,7 +83,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
     public static RemoteViews buildViews(Context c,int id){
         RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);
         android.content.SharedPreferences p=c.getSharedPreferences("widget_"+id,Context.MODE_PRIVATE);
-        int bgBase=p.getInt("bgColor",Color.BLACK), bgAlpha=p.getInt("bgAlpha",100), metaGap=p.getInt("metaGap",0), bg=Color.argb((int)(Math.max(0,Math.min(100,bgAlpha))*2.55f),Color.red(bgBase),Color.green(bgBase),Color.blue(bgBase)), muted=p.getInt("mutedColor",Color.LTGRAY), pad=p.getInt("padding",4), gap=p.getInt("rowSpace",0);
+        int bgBase=p.getInt("bgColor",Color.BLACK), bgAlpha=p.getInt("bgAlpha",100), metaGap=p.getInt("metaGap",0), bg=Color.argb((int)(Math.max(0,Math.min(100,bgAlpha))*2.55f),Color.red(bgBase),Color.green(bgBase),Color.blue(bgBase)), muted=p.getInt("mutedColor",Color.LTGRAY), pad=p.getInt("padding",0), gap=p.getInt("rowSpace",0);
         float ps=p.getInt("priceSize",22), pct=p.getInt("pctSize",13), ts=p.getInt("timeSize",11), rs=p.getInt("refreshSize",9), ns=p.getInt("nameSize",10);
         boolean showPct=p.getBoolean("showPct",true), showTime=p.getBoolean("showTime",true), showRefresh=p.getBoolean("showRefresh",true), showNames=p.getBoolean("showNames",true);
         int metaWidth=p.getInt("metaWidth",40),metaLayout=p.getInt("metaLayout",0),pctWidth=p.getInt("pctWidth",40),timeWidth=p.getInt("timeWidth",40);
@@ -116,8 +114,6 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setTextViewTextSize(TIME_INLINE_IDS[i],2,ts);
             v.setViewVisibility(META_VERTICAL_IDS[i],metaLayout==1?View.GONE:View.VISIBLE);
             v.setViewVisibility(META_HORIZONTAL_IDS[i],metaLayout==1?View.VISIBLE:View.GONE);
-            v.setViewVisibility(SEP_VERTICAL_IDS[i],metaLayout==1?View.GONE:View.VISIBLE);
-            v.setViewVisibility(SEP_HORIZONTAL_IDS[i],metaLayout==1?View.VISIBLE:View.GONE);
             if (android.os.Build.VERSION.SDK_INT >= 31) {
                 v.setViewLayoutWidth(META_IDS[i],metaLayout==1?pctWidth+timeWidth:metaWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
                 // Only apply fixed child widths in horizontal mode. Passing -1 with
