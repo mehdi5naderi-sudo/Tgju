@@ -127,7 +127,7 @@ public class WidgetSettingsActivity extends Activity {
             int sel=i<count?spinners[i].getSelectedItemPosition():0;
             e.putString("key"+i,sel==0?"":KEYS[sel-1]);
         }
-        e.putInt("priceSize",num(priceSize,22,8,36)).putInt("pctSize",num(pctSize,13,6,24)).putInt("timeSize",num(timeSize,11,6,22)).putInt("refreshSize",num(refreshSize,9,5,20)).putInt("nameSize",num(nameSize,10,5,20));
+        e.putInt("priceSize",num(priceSize,22,8,60)).putInt("pctSize",num(pctSize,13,6,40)).putInt("timeSize",num(timeSize,11,6,36)).putInt("refreshSize",num(refreshSize,9,5,20)).putInt("nameSize",num(nameSize,10,5,20));
         e.putString("lang",language.getSelectedItemPosition()==1?"en":"fa").putInt("dateFormat",dateFormat.getSelectedItemPosition()).putInt("dateOrder",dateOrder.getSelectedItemPosition());
         e.putBoolean("showNames",showNames.isChecked()).putInt("namePosition",namePosition.getSelectedItemPosition()+1).putInt("metaWidth",selectedMetaWidth()).putInt("metaLayout",metaLayout.getSelectedItemPosition()).putInt("timeWidth",selectedTimeWidth()).putInt("pctWidth",selectedPctWidth()).putBoolean("showPct",showPct.isChecked()).putBoolean("showTime",showTime.isChecked()).putBoolean("showRefresh",showRefresh.isChecked()).putInt("displayCount",count);
         e.putInt("bgColor",color(bgColor.getText().toString(),Color.BLACK)).putInt("bgAlpha",num(bgAlpha,100,0,100)).putInt("mutedColor",color(mutedColor.getText().toString(),Color.LTGRAY));
