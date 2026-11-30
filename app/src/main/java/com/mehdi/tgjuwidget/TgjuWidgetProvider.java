@@ -499,7 +499,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         }catch(Exception e){return "—";}
     }
 
-    private static String percent(double p,boolean en){return String.format(Locale.US,"%.2f%%",Math.abs(p));}
+    private static String percent(double p,boolean en){return String.format(Locale.US,"%.2f",Math.abs(p));}
     private static String now(){return new java.text.SimpleDateFormat("HH:mm",Locale.US).format(new java.util.Date());}
 
     private static String digits(String s,boolean en){
