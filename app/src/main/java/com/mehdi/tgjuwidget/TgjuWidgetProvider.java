@@ -74,25 +74,25 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         try{
             StringBuilder event=new StringBuilder();
             event.append(new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS",java.util.Locale.US).format(new java.util.Date()));
-            event.append("\\nمرحله: ").append(stage);
-            event.append("\\nAndroid ").append(android.os.Build.VERSION.RELEASE).append(" / API ").append(android.os.Build.VERSION.SDK_INT);
-            event.append("\\nگوشی: ").append(android.os.Build.MANUFACTURER).append(" ").append(android.os.Build.MODEL);
+            event.append("\nمرحله: ").append(stage);
+            event.append("\nAndroid ").append(android.os.Build.VERSION.RELEASE).append(" / API ").append(android.os.Build.VERSION.SDK_INT);
+            event.append("\nگوشی: ").append(android.os.Build.MANUFACTURER).append(" ").append(android.os.Build.MODEL);
             if(error!=null){
-                event.append("\\nخطا: ").append(error.getClass().getName()).append(": ").append(error.getMessage());
+                event.append("\nخطا: ").append(error.getClass().getName()).append(": ").append(error.getMessage());
                 java.io.StringWriter sw=new java.io.StringWriter();
                 error.printStackTrace(new java.io.PrintWriter(sw));
-                event.append("\\nStack Trace کامل:\\n").append(sw.toString());
+                event.append("\nStack Trace کامل:\n").append(sw.toString());
                 Throwable cause=error.getCause();
                 int depth=0;
                 while(cause!=null&&depth++<10){
-                    event.append("\\nعلت ").append(depth).append(": ").append(cause.getClass().getName())
+                    event.append("\nعلت ").append(depth).append(": ").append(cause.getClass().getName())
                             .append(": ").append(cause.getMessage());
                     cause=cause.getCause();
                 }
             }
             android.content.SharedPreferences prefs=context.getSharedPreferences("widget_diagnostics",Context.MODE_PRIVATE);
             String history=prefs.getString("diagnosticHistory","");
-            String updated=history.isEmpty()?event.toString():history+"\\n\\n------------------------------\\n"+event;
+            String updated=history.isEmpty()?event.toString():history+"\n\n------------------------------\n"+event;
             if(updated.length()>24000)updated=updated.substring(updated.length()-24000);
             prefs.edit().putString("diagnosticHistory",updated).putString("lastDiagnostic",event.toString()).commit();
             android.util.Log.e("TGJU_WIDGET_DIAG",event.toString(),error);
