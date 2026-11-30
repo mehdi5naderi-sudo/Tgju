@@ -185,6 +185,9 @@ public class WidgetSettingsActivity extends Activity {
 
 
     private void applyBuildViewsStage(int stage){
+        TgjuWidgetProvider.clearDiagnosticReport(this);
+        TgjuWidgetProvider.recordDiagnostic(this,"شروع آزمایش buildViews مرحله "+stage+"؛ widgetId="+widgetId,null);
+        String diagnosticStep="آماده‌سازی RemoteViews";
         try{
             RemoteViews v=new RemoteViews(getPackageName(),R.layout.widget);
             android.content.SharedPreferences p=getSharedPreferences("widget_"+widgetId,Context.MODE_PRIVATE);
@@ -220,15 +223,41 @@ public class WidgetSettingsActivity extends Activity {
             if(stage>=7){
                 int metaLayout=p.getInt("metaLayout",0),metaWidth=p.getInt("metaWidth",40);
                 int pctWidth=p.getInt("pctWidth",40),timeWidth=p.getInt("timeWidth",40);
+                int gap=p.getInt("rowSpace",0),metaGap=p.getInt("metaGap",0);
+                TgjuWidgetProvider.recordDiagnostic(this,"مرحله ۷: تنظیمات خوانده شد؛ metaLayout="+metaLayout+", metaWidth="+metaWidth+", pctWidth="+pctWidth+", timeWidth="+timeWidth+", rowSpace="+gap+", metaGap="+metaGap,null);
                 for(int i=0;i<9;i++){
                     if(android.os.Build.VERSION.SDK_INT>=31){
+                        diagnosticStep="مرحله ۷ / ردیف "+(i+1)+" / setViewLayoutWidth(meta)";
+                        TgjuWidgetProvider.recordDiagnostic(this,diagnosticStep+"؛ شروع",null);
                         v.setViewLayoutWidth(metas[i],metaLayout==1?pctWidth+timeWidth:metaWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
-                        if(metaLayout==1){v.setViewLayoutWidth(pcts[i],pctWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);v.setViewLayoutWidth(times[i],timeWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);}
+                        TgjuWidgetProvider.recordDiagnostic(this,diagnosticStep+"؛ انجام شد",null);
+                        if(metaLayout==1){
+                            diagnosticStep="مرحله ۷ / ردیف "+(i+1)+" / setViewLayoutWidth(pct)";
+                            TgjuWidgetProvider.recordDiagnostic(this,diagnosticStep+"؛ شروع",null);
+                            v.setViewLayoutWidth(pcts[i],pctWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
+                            TgjuWidgetProvider.recordDiagnostic(this,diagnosticStep+"؛ انجام شد",null);
+                            diagnosticStep="مرحله ۷ / ردیف "+(i+1)+" / setViewLayoutWidth(time)";
+                            TgjuWidgetProvider.recordDiagnostic(this,diagnosticStep+"؛ شروع",null);
+                            v.setViewLayoutWidth(times[i],timeWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
+                            TgjuWidgetProvider.recordDiagnostic(this,diagnosticStep+"؛ انجام شد",null);
+                        }
                     }
+                    diagnosticStep="مرحله ۷ / ردیف "+(i+1)+" / setOrientation(meta)";
+                    TgjuWidgetProvider.recordDiagnostic(this,diagnosticStep+"؛ شروع",null);
                     v.setInt(metas[i],"setOrientation",metaLayout==1?android.widget.LinearLayout.HORIZONTAL:android.widget.LinearLayout.VERTICAL);
-                    int gap=p.getInt("rowSpace",0),metaGap=p.getInt("metaGap",0);
-                    if(gap>0)v.setViewLayoutMargin(rows[i],RemoteViews.MARGIN_BOTTOM,gap,android.util.TypedValue.COMPLEX_UNIT_DIP);
-                    if(metaGap!=0)v.setViewLayoutMargin(pcts[i],RemoteViews.MARGIN_BOTTOM,metaGap,android.util.TypedValue.COMPLEX_UNIT_DIP);
+                    TgjuWidgetProvider.recordDiagnostic(this,diagnosticStep+"؛ انجام شد",null);
+                    if(gap>0){
+                        diagnosticStep="مرحله ۷ / ردیف "+(i+1)+" / setViewLayoutMargin(row)";
+                        TgjuWidgetProvider.recordDiagnostic(this,diagnosticStep+"؛ شروع",null);
+                        v.setViewLayoutMargin(rows[i],RemoteViews.MARGIN_BOTTOM,gap,android.util.TypedValue.COMPLEX_UNIT_DIP);
+                        TgjuWidgetProvider.recordDiagnostic(this,diagnosticStep+"؛ انجام شد",null);
+                    }
+                    if(metaGap!=0){
+                        diagnosticStep="مرحله ۷ / ردیف "+(i+1)+" / setViewLayoutMargin(pct)";
+                        TgjuWidgetProvider.recordDiagnostic(this,diagnosticStep+"؛ شروع",null);
+                        v.setViewLayoutMargin(pcts[i],RemoteViews.MARGIN_BOTTOM,metaGap,android.util.TypedValue.COMPLEX_UNIT_DIP);
+                        TgjuWidgetProvider.recordDiagnostic(this,diagnosticStep+"؛ انجام شد",null);
+                    }
                 }
             }
             if(stage>=8){
@@ -266,11 +295,14 @@ public class WidgetSettingsActivity extends Activity {
                 PendingIntent sp=PendingIntent.getActivity(this,widgetId+10000,si,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
                 for(int i=0;i<9;i++){v.setOnClickPendingIntent(pcts[i],sp);v.setOnClickPendingIntent(times[i],sp);}
             }
+            diagnosticStep="ارسال RemoteViews به AppWidgetManager";
+            TgjuWidgetProvider.recordDiagnostic(this,diagnosticStep+"؛ شروع",null);
             AppWidgetManager.getInstance(this).updateAppWidget(widgetId,v);
+            TgjuWidgetProvider.recordDiagnostic(this,diagnosticStep+"؛ فراخوانی بدون خطای فوری تمام شد",null);
             TgjuWidgetProvider.recordDiagnostic(this,"آزمایش buildViews مرحله "+stage+" ارسال شد؛ widgetId="+widgetId,null);
             android.widget.Toast.makeText(this,"مرحله "+stage+" ارسال شد؛ صفحه اصلی را بررسی کن.",android.widget.Toast.LENGTH_LONG).show();
         }catch(Throwable error){
-            TgjuWidgetProvider.recordDiagnostic(this,"خطا در ساخت آزمایش buildViews مرحله "+stage,error);
+            TgjuWidgetProvider.recordDiagnostic(this,"خطا در "+diagnosticStep+"؛ مرحله buildViews="+stage+"؛ widgetId="+widgetId,error);
             android.widget.Toast.makeText(this,"خطا؛ گزارش عیب‌یابی را بررسی کن.",android.widget.Toast.LENGTH_LONG).show();
         }
     }
