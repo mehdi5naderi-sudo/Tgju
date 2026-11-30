@@ -84,7 +84,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);
         android.content.SharedPreferences p=c.getSharedPreferences("widget_"+id,Context.MODE_PRIVATE);
         int bgBase=p.getInt("bgColor",Color.BLACK), bgAlpha=p.getInt("bgAlpha",100), metaGap=p.getInt("metaGap",0), bg=Color.argb((int)(Math.max(0,Math.min(100,bgAlpha))*2.55f),Color.red(bgBase),Color.green(bgBase),Color.blue(bgBase)), muted=p.getInt("mutedColor",Color.LTGRAY), pad=p.getInt("padding",4), gap=p.getInt("rowSpace",0);
-        float ps=p.getInt("priceSize",18), pct=p.getInt("pctSize",10), ts=p.getInt("timeSize",8), rs=p.getInt("refreshSize",7), ns=p.getInt("nameSize",8);
+        float ps=p.getInt("priceSize",22), pct=p.getInt("pctSize",13), ts=p.getInt("timeSize",11), rs=p.getInt("refreshSize",9), ns=p.getInt("nameSize",10);
         boolean showPct=p.getBoolean("showPct",true), showTime=p.getBoolean("showTime",true), showRefresh=p.getBoolean("showRefresh",true), showNames=p.getBoolean("showNames",true);
         int metaWidth=p.getInt("metaWidth",40),metaLayout=p.getInt("metaLayout",0),pctWidth=p.getInt("pctWidth",40),timeWidth=p.getInt("timeWidth",40);
         int namePosition=p.getInt("namePosition",1);
@@ -92,7 +92,9 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         int displayCount=Math.max(5,Math.min(7,p.getInt("displayCount",Math.max(5,Math.min(7,selectedCount)))));
         // Scale row typography with the selected row count so seven rows remain readable in the same widget area.
         float sizeScale=5f/displayCount;
-        ps*=sizeScale; pct*=sizeScale; ts*=sizeScale; ns*=sizeScale;
+        // Enlarge widget text while retaining row-count scaling to avoid clipping.
+        float readabilityBoost=1.20f;
+        ps*=sizeScale*readabilityBoost; pct*=sizeScale*readabilityBoost; ts*=sizeScale*readabilityBoost; ns*=sizeScale*readabilityBoost; rs*=readabilityBoost;
         v.setInt(R.id.root,"setBackgroundColor",bg); v.setViewPadding(R.id.root,pad,pad,pad,pad);
         v.setViewVisibility(R.id.rowsStatic,View.VISIBLE);
         for(int i=0;i<SLOT_COUNT;i++){
