@@ -65,15 +65,15 @@ public class WidgetSettingsActivity extends Activity {
         root.addView(heading("چیدمان زمان و درصد"),lpTop());
         metaLayout=spinner(root,new String[]{"زیر هم (حالت فعلی)","کنار هم"});
         root.addView(heading("عرض بخش زمان (dp)"),lpTop());
-        timeWidth=spinner(root,new String[]{"25dp","30dp","35dp","40dp","45dp","50dp","55dp","60dp","65dp","70dp","75dp","80dp"});
+        timeWidth=spinner(root,new String[]{"25dp","27dp","30dp","35dp","40dp","45dp","50dp","55dp","60dp","65dp","70dp","75dp","80dp"});
         root.addView(heading("عرض بخش درصد (dp)"),lpTop());
-        pctWidth=spinner(root,new String[]{"25dp","30dp","35dp","40dp","45dp","50dp","55dp","60dp","65dp","70dp","75dp","80dp"});
+        pctWidth=spinner(root,new String[]{"25dp","27dp","30dp","35dp","40dp","45dp","50dp","55dp","60dp","65dp","70dp","75dp","80dp"});
         root.addView(heading("عرض کل بخش اطلاعات در حالت زیر هم (dp)"),lpTop());
-        metaWidth=spinner(root,new String[]{"20dp","25dp","30dp","35dp","40dp","45dp","50dp"});
+        metaWidth=spinner(root,new String[]{"20dp","25dp","27dp","30dp","35dp","40dp","45dp","50dp"});
         showPct=sw(root,"نمایش درصد تغییر",true);showTime=sw(root,"نمایش ساعت/تاریخ",true);showRefresh=sw(root,"نمایش زمان رفرش",true);
         root.addView(heading("ظاهر"),lpTop());
         bgColor=field(root,"رنگ پس‌زمینه (HEX)","#000000");bgAlpha=field(root,"شفافیت پس‌زمینه (%)","100");mutedColor=field(root,"رنگ متن ساعت/نام/رفرش (HEX)","#AAAAAA");
-        rowSpace=field(root,"فاصله ردیف‌ها (dp)","0");metaGap=field(root,"فاصله درصد و تاریخ آپدیت (dp)","0");padding=field(root,"فاصله داخلی ویجت (dp)","4");
+        rowSpace=field(root,"فاصله ردیف‌ها (dp)","0");metaGap=field(root,"فاصله درصد و تاریخ آپدیت (dp)","0");padding=field(root,"فاصله داخلی ویجت (dp)","0");
         root.addView(label("رنگ افزایش/کاهش ثابت است: سبز، قرمز، زرد"),lpTop());
         Button save=new Button(this);save.setText("ذخیره");save.setOnClickListener(v->save());root.addView(save,lpTop());setContentView(scroll);
     }
@@ -103,13 +103,13 @@ public class WidgetSettingsActivity extends Activity {
         int savedCount=p.getInt("displayCount",inferredCount);
         displayCount.setSelection(Math.max(0,Math.min(2,savedCount-5)));
         updateSlotVisibility();showNames.setChecked(p.getBoolean("showNames",true));int oldPos=p.getInt("namePosition",1);namePosition.setSelection(oldPos>=1&&oldPos<=3?oldPos-1:0);metaWidth.setSelection(widthSelection(p.getInt("metaWidth",40)));metaLayout.setSelection(p.getInt("metaLayout",0)==1?1:0);timeWidth.setSelection(widthSelection25(p.getInt("timeWidth",40)));pctWidth.setSelection(widthSelection25(p.getInt("pctWidth",40)));showPct.setChecked(p.getBoolean("showPct",true));showTime.setChecked(p.getBoolean("showTime",true));showRefresh.setChecked(p.getBoolean("showRefresh",true));
-        bgColor.setText(hexColor(p,"bgColor",Color.BLACK));bgAlpha.setText(String.valueOf(p.getInt("bgAlpha",100)));mutedColor.setText(hexColor(p,"mutedColor",Color.LTGRAY));rowSpace.setText(String.valueOf(p.getInt("rowSpace",0)));metaGap.setText(String.valueOf(p.getInt("metaGap",0)));padding.setText(String.valueOf(p.getInt("padding",4)));
+        bgColor.setText(hexColor(p,"bgColor",Color.BLACK));bgAlpha.setText(String.valueOf(p.getInt("bgAlpha",100)));mutedColor.setText(hexColor(p,"mutedColor",Color.LTGRAY));rowSpace.setText(String.valueOf(p.getInt("rowSpace",0)));metaGap.setText(String.valueOf(p.getInt("metaGap",0)));padding.setText(String.valueOf(p.getInt("padding",0)));
     }
-    private int widthSelection(int width){if(width<=20)return 0;if(width<=25)return 1;if(width<=30)return 2;if(width<=35)return 3;if(width<=40)return 4;if(width<=45)return 5;return 6;}
-    private int selectedMetaWidth(){return 20+metaWidth.getSelectedItemPosition()*5;}
-    private int widthSelection25(int width){return Math.max(0,Math.min(11,(width-25+4)/5));}
-    private int selectedTimeWidth(){return 25+timeWidth.getSelectedItemPosition()*5;}
-    private int selectedPctWidth(){return 25+pctWidth.getSelectedItemPosition()*5;}
+    private int widthSelection(int width){int[] a={20,25,27,30,35,40,45,50};for(int i=0;i<a.length;i++)if(a[i]==width)return i;return 5;}
+    private int selectedMetaWidth(){int[] a={20,25,27,30,35,40,45,50};return a[Math.max(0,Math.min(a.length-1,metaWidth.getSelectedItemPosition()))];}
+    private int widthSelection25(int width){int[] a={25,27,30,35,40,45,50,55,60,65,70,75,80};for(int i=0;i<a.length;i++)if(a[i]==width)return i;return 0;}
+    private int selectedTimeWidth(){int[] a={25,27,30,35,40,45,50,55,60,65,70,75,80};return a[Math.max(0,Math.min(a.length-1,timeWidth.getSelectedItemPosition()))];}
+    private int selectedPctWidth(){int[] a={25,27,30,35,40,45,50,55,60,65,70,75,80};return a[Math.max(0,Math.min(a.length-1,pctWidth.getSelectedItemPosition()))];}
     private int num(EditText e,int def,int min,int max){try{return Math.max(min,Math.min(max,Integer.parseInt(e.getText().toString().trim())));}catch(Exception x){return def;}}
     private int color(String s,int def){try{return Color.parseColor(s.trim());}catch(Exception e){return def;}}
 
@@ -131,7 +131,7 @@ public class WidgetSettingsActivity extends Activity {
         e.putString("lang",language.getSelectedItemPosition()==1?"en":"fa").putInt("dateFormat",dateFormat.getSelectedItemPosition()).putInt("dateOrder",dateOrder.getSelectedItemPosition());
         e.putBoolean("showNames",showNames.isChecked()).putInt("namePosition",namePosition.getSelectedItemPosition()+1).putInt("metaWidth",selectedMetaWidth()).putInt("metaLayout",metaLayout.getSelectedItemPosition()).putInt("timeWidth",selectedTimeWidth()).putInt("pctWidth",selectedPctWidth()).putBoolean("showPct",showPct.isChecked()).putBoolean("showTime",showTime.isChecked()).putBoolean("showRefresh",showRefresh.isChecked()).putInt("displayCount",count);
         e.putInt("bgColor",color(bgColor.getText().toString(),Color.BLACK)).putInt("bgAlpha",num(bgAlpha,100,0,100)).putInt("mutedColor",color(mutedColor.getText().toString(),Color.LTGRAY));
-        e.putInt("rowSpace",num(rowSpace,0,0,8)).putInt("metaGap",num(metaGap,0,-4,8)).putInt("padding",num(padding,4,0,12)).apply();
+        e.putInt("rowSpace",num(rowSpace,0,0,8)).putInt("metaGap",num(metaGap,0,-4,8)).putInt("padding",num(padding,0,0,12)).apply();
         AppWidgetManager manager=AppWidgetManager.getInstance(this);
         if(launchedFromIcon){int[] ids=getWidgetIds();for(int id:ids){if(id!=widgetId)copySettings(widgetId,id);manager.updateAppWidget(id,TgjuWidgetProvider.buildViews(this,id));}}
         else if(widgetId!=0)manager.updateAppWidget(widgetId,TgjuWidgetProvider.buildViews(this,widgetId));
@@ -147,6 +147,6 @@ public class WidgetSettingsActivity extends Activity {
         to.putInt("priceSize",from.getInt("priceSize",22)).putInt("pctSize",from.getInt("pctSize",13)).putInt("timeSize",from.getInt("timeSize",11)).putInt("refreshSize",from.getInt("refreshSize",9)).putInt("nameSize",from.getInt("nameSize",10));
         to.putString("lang",from.getString("lang","fa")).putInt("dateFormat",from.getInt("dateFormat",0)).putInt("dateOrder",from.getInt("dateOrder",0));
         to.putBoolean("showNames",from.getBoolean("showNames",true)).putInt("namePosition",from.getInt("namePosition",0)).putInt("metaWidth",from.getInt("metaWidth",40)).putInt("metaLayout",from.getInt("metaLayout",0)).putInt("timeWidth",from.getInt("timeWidth",40)).putInt("pctWidth",from.getInt("pctWidth",40)).putBoolean("showPct",from.getBoolean("showPct",true)).putBoolean("showTime",from.getBoolean("showTime",true)).putBoolean("showRefresh",from.getBoolean("showRefresh",true)).putInt("displayCount",from.getInt("displayCount",5));
-        to.putInt("bgColor",from.getInt("bgColor",Color.BLACK)).putInt("bgAlpha",from.getInt("bgAlpha",100)).putInt("mutedColor",from.getInt("mutedColor",Color.LTGRAY)).putInt("rowSpace",from.getInt("rowSpace",0)).putInt("metaGap",from.getInt("metaGap",0)).putInt("padding",from.getInt("padding",4)).apply();
+        to.putInt("bgColor",from.getInt("bgColor",Color.BLACK)).putInt("bgAlpha",from.getInt("bgAlpha",100)).putInt("mutedColor",from.getInt("mutedColor",Color.LTGRAY)).putInt("rowSpace",from.getInt("rowSpace",0)).putInt("metaGap",from.getInt("metaGap",0)).putInt("padding",from.getInt("padding",0)).apply();
     }
 }
