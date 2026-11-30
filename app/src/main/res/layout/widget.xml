@@ -6,269 +6,269 @@
     <LinearLayout android:id="@+id/row1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="ltr">
         <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/name1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:10sp android:maxLines="1"/>
-                <TextView android:id="@+id/price1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/name1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="10sp" android:maxLines="1"/>
+                <TextView android:id="@+id/price1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameInline1" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
-                <TextView android:id="@+id/priceInline1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
+                <TextView android:id="@+id/nameInline1" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/priceInline1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameVertical1" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:9sp android:maxLines="1" android:rotation="270"/>
-                <TextView android:id="@+id/priceVertical1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
+                <TextView android:id="@+id/nameVertical1" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:textSize="9sp" android:maxLines="1" android:rotation="270"/>
+                <TextView android:id="@+id/priceVertical1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/priceRight1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
+                <TextView android:id="@+id/priceRight1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
             </LinearLayout>
         </FrameLayout>
         <FrameLayout android:id="@+id/meta1" android:layout_width="54dp" android:layout_height="match_parent">
             <LinearLayout android:id="@+id/metaVertical1" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/pct1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/time1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pct1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/time1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
             <LinearLayout android:id="@+id/metaHorizontal1" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end" android:visibility="gone">
-                <TextView android:id="@+id/pctInline1" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/timeInline1" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pctInline1" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/timeInline1" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
         </FrameLayout>
-        <TextView android:id="@+id/nameRight1" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/nameRight1" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/row2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="ltr">
         <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/name2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:10sp android:maxLines="1"/>
-                <TextView android:id="@+id/price2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/name2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="10sp" android:maxLines="1"/>
+                <TextView android:id="@+id/price2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameInline2" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
-                <TextView android:id="@+id/priceInline2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
+                <TextView android:id="@+id/nameInline2" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/priceInline2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameVertical2" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:9sp android:maxLines="1" android:rotation="270"/>
-                <TextView android:id="@+id/priceVertical2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
+                <TextView android:id="@+id/nameVertical2" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:textSize="9sp" android:maxLines="1" android:rotation="270"/>
+                <TextView android:id="@+id/priceVertical2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/priceRight2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
+                <TextView android:id="@+id/priceRight2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
             </LinearLayout>
         </FrameLayout>
         <FrameLayout android:id="@+id/meta2" android:layout_width="54dp" android:layout_height="match_parent">
             <LinearLayout android:id="@+id/metaVertical2" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/pct2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/time2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pct2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/time2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
             <LinearLayout android:id="@+id/metaHorizontal2" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end" android:visibility="gone">
-                <TextView android:id="@+id/pctInline2" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/timeInline2" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pctInline2" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/timeInline2" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
         </FrameLayout>
-        <TextView android:id="@+id/nameRight2" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/nameRight2" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/row3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="ltr">
         <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/name3" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:10sp android:maxLines="1"/>
-                <TextView android:id="@+id/price3" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/name3" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="10sp" android:maxLines="1"/>
+                <TextView android:id="@+id/price3" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameInline3" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
-                <TextView android:id="@+id/priceInline3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
+                <TextView android:id="@+id/nameInline3" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/priceInline3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameVertical3" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:9sp android:maxLines="1" android:rotation="270"/>
-                <TextView android:id="@+id/priceVertical3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
+                <TextView android:id="@+id/nameVertical3" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:textSize="9sp" android:maxLines="1" android:rotation="270"/>
+                <TextView android:id="@+id/priceVertical3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/priceRight3" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
+                <TextView android:id="@+id/priceRight3" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
             </LinearLayout>
         </FrameLayout>
         <FrameLayout android:id="@+id/meta3" android:layout_width="54dp" android:layout_height="match_parent">
             <LinearLayout android:id="@+id/metaVertical3" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/pct3" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/time3" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pct3" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/time3" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
             <LinearLayout android:id="@+id/metaHorizontal3" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end" android:visibility="gone">
-                <TextView android:id="@+id/pctInline3" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/timeInline3" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pctInline3" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/timeInline3" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
         </FrameLayout>
-        <TextView android:id="@+id/nameRight3" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/nameRight3" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/row4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="ltr">
         <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/name4" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:10sp android:maxLines="1"/>
-                <TextView android:id="@+id/price4" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/name4" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="10sp" android:maxLines="1"/>
+                <TextView android:id="@+id/price4" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameInline4" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
-                <TextView android:id="@+id/priceInline4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
+                <TextView android:id="@+id/nameInline4" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/priceInline4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameVertical4" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:9sp android:maxLines="1" android:rotation="270"/>
-                <TextView android:id="@+id/priceVertical4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
+                <TextView android:id="@+id/nameVertical4" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:textSize="9sp" android:maxLines="1" android:rotation="270"/>
+                <TextView android:id="@+id/priceVertical4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/priceRight4" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
+                <TextView android:id="@+id/priceRight4" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
             </LinearLayout>
         </FrameLayout>
         <FrameLayout android:id="@+id/meta4" android:layout_width="54dp" android:layout_height="match_parent">
             <LinearLayout android:id="@+id/metaVertical4" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/pct4" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/time4" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pct4" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/time4" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
             <LinearLayout android:id="@+id/metaHorizontal4" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end" android:visibility="gone">
-                <TextView android:id="@+id/pctInline4" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/timeInline4" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pctInline4" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/timeInline4" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
         </FrameLayout>
-        <TextView android:id="@+id/nameRight4" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/nameRight4" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/row5" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="ltr">
         <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/name5" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:10sp android:maxLines="1"/>
-                <TextView android:id="@+id/price5" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/name5" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="10sp" android:maxLines="1"/>
+                <TextView android:id="@+id/price5" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameInline5" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
-                <TextView android:id="@+id/priceInline5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
+                <TextView android:id="@+id/nameInline5" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/priceInline5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameVertical5" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:9sp android:maxLines="1" android:rotation="270"/>
-                <TextView android:id="@+id/priceVertical5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
+                <TextView android:id="@+id/nameVertical5" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:textSize="9sp" android:maxLines="1" android:rotation="270"/>
+                <TextView android:id="@+id/priceVertical5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/priceRight5" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
+                <TextView android:id="@+id/priceRight5" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
             </LinearLayout>
         </FrameLayout>
         <FrameLayout android:id="@+id/meta5" android:layout_width="54dp" android:layout_height="match_parent">
             <LinearLayout android:id="@+id/metaVertical5" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/pct5" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/time5" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pct5" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/time5" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
             <LinearLayout android:id="@+id/metaHorizontal5" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end" android:visibility="gone">
-                <TextView android:id="@+id/pctInline5" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/timeInline5" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pctInline5" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/timeInline5" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
         </FrameLayout>
-        <TextView android:id="@+id/nameRight5" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/nameRight5" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/row6" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="ltr">
         <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/name6" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:10sp android:maxLines="1"/>
-                <TextView android:id="@+id/price6" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/name6" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="10sp" android:maxLines="1"/>
+                <TextView android:id="@+id/price6" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameInline6" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
-                <TextView android:id="@+id/priceInline6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
+                <TextView android:id="@+id/nameInline6" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/priceInline6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameVertical6" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:9sp android:maxLines="1" android:rotation="270"/>
-                <TextView android:id="@+id/priceVertical6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
+                <TextView android:id="@+id/nameVertical6" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:textSize="9sp" android:maxLines="1" android:rotation="270"/>
+                <TextView android:id="@+id/priceVertical6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/priceRight6" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
+                <TextView android:id="@+id/priceRight6" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
             </LinearLayout>
         </FrameLayout>
         <FrameLayout android:id="@+id/meta6" android:layout_width="54dp" android:layout_height="match_parent">
             <LinearLayout android:id="@+id/metaVertical6" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/pct6" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/time6" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pct6" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/time6" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
             <LinearLayout android:id="@+id/metaHorizontal6" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end" android:visibility="gone">
-                <TextView android:id="@+id/pctInline6" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/timeInline6" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pctInline6" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/timeInline6" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
         </FrameLayout>
-        <TextView android:id="@+id/nameRight6" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/nameRight6" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
     </LinearLayout><LinearLayout android:id="@+id/row7" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="ltr">
         <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/name7" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:10sp android:maxLines="1"/>
-                <TextView android:id="@+id/price7" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/name7" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="10sp" android:maxLines="1"/>
+                <TextView android:id="@+id/price7" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameInline7" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
-                <TextView android:id="@+id/priceInline7" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
+                <TextView android:id="@+id/nameInline7" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/priceInline7" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameVertical7" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:9sp android:maxLines="1" android:rotation="270"/>
-                <TextView android:id="@+id/priceVertical7" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
+                <TextView android:id="@+id/nameVertical7" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:textSize="9sp" android:maxLines="1" android:rotation="270"/>
+                <TextView android:id="@+id/priceVertical7" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/priceRight7" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
+                <TextView android:id="@+id/priceRight7" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
             </LinearLayout>
         </FrameLayout>
         <FrameLayout android:id="@+id/meta7" android:layout_width="54dp" android:layout_height="match_parent">
             <LinearLayout android:id="@+id/metaVertical7" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/pct7" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/time7" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pct7" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/time7" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
             <LinearLayout android:id="@+id/metaHorizontal7" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end" android:visibility="gone">
-                <TextView android:id="@+id/pctInline7" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/timeInline7" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pctInline7" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/timeInline7" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
         </FrameLayout>
-        <TextView android:id="@+id/nameRight7" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/nameRight7" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
     </LinearLayout><LinearLayout android:id="@+id/row8" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="ltr">
         <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/name8" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:10sp android:maxLines="1"/>
-                <TextView android:id="@+id/price8" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/name8" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="10sp" android:maxLines="1"/>
+                <TextView android:id="@+id/price8" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameInline8" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
-                <TextView android:id="@+id/priceInline8" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
+                <TextView android:id="@+id/nameInline8" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/priceInline8" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameVertical8" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:9sp android:maxLines="1" android:rotation="270"/>
-                <TextView android:id="@+id/priceVertical8" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
+                <TextView android:id="@+id/nameVertical8" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:textSize="9sp" android:maxLines="1" android:rotation="270"/>
+                <TextView android:id="@+id/priceVertical8" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/priceRight8" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
+                <TextView android:id="@+id/priceRight8" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
             </LinearLayout>
         </FrameLayout>
         <FrameLayout android:id="@+id/meta8" android:layout_width="54dp" android:layout_height="match_parent">
             <LinearLayout android:id="@+id/metaVertical8" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/pct8" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/time8" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pct8" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/time8" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
             <LinearLayout android:id="@+id/metaHorizontal8" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end" android:visibility="gone">
-                <TextView android:id="@+id/pctInline8" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/timeInline8" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pctInline8" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/timeInline8" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
         </FrameLayout>
-        <TextView android:id="@+id/nameRight8" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/nameRight8" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
     </LinearLayout><LinearLayout android:id="@+id/row9" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="ltr">
         <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/name9" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:10sp android:maxLines="1"/>
-                <TextView android:id="@+id/price9" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/name9" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="10sp" android:maxLines="1"/>
+                <TextView android:id="@+id/price9" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameInline9" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
-                <TextView android:id="@+id/priceInline9" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
+                <TextView android:id="@+id/nameInline9" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/priceInline9" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="2dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|start">
-                <TextView android:id="@+id/nameVertical9" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:9sp android:maxLines="1" android:rotation="270"/>
-                <TextView android:id="@+id/priceVertical9" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
+                <TextView android:id="@+id/nameVertical9" android:layout_width="18dp" android:layout_height="wrap_content" android:gravity="center" android:textSize="9sp" android:maxLines="1" android:rotation="270"/>
+                <TextView android:id="@+id/priceVertical9" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="3dp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/priceRight9" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:22sp android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
+                <TextView android:id="@+id/priceRight9" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="2dp"/>
             </LinearLayout>
         </FrameLayout>
         <FrameLayout android:id="@+id/meta9" android:layout_width="54dp" android:layout_height="match_parent">
             <LinearLayout android:id="@+id/metaVertical9" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical|end">
-                <TextView android:id="@+id/pct9" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/time9" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pct9" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/time9" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
             <LinearLayout android:id="@+id/metaHorizontal9" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical|end" android:visibility="gone">
-                <TextView android:id="@+id/pctInline9" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:13sp android:textStyle="bold" android:maxLines="1"/>
-                <TextView android:id="@+id/timeInline9" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1"/>
+                <TextView android:id="@+id/pctInline9" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="13sp" android:textStyle="bold" android:maxLines="1"/>
+                <TextView android:id="@+id/timeInline9" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1"/>
             </LinearLayout>
         </FrameLayout>
-        <TextView android:id="@+id/nameRight9" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:10sp android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/nameRight9" android:layout_width="38dp" android:layout_height="wrap_content" android:gravity="end|center_vertical" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
     </LinearLayout>
     </LinearLayout>
 
