@@ -169,6 +169,13 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         Intent r=new Intent(c,TgjuWidgetProvider.class).setAction(ACTION_REFRESH).setData(Uri.parse("tgju://refresh/"+id));
         PendingIntent rp=PendingIntent.getBroadcast(c,id,r,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         v.setOnClickPendingIntent(R.id.root,rp);
+        // Price/value fields explicitly refresh; do not rely only on the root click.
+        for(int i=0;i<SLOT_COUNT;i++){
+            v.setOnClickPendingIntent(PRICE_IDS[i],rp);
+            v.setOnClickPendingIntent(PRICE_INLINE_IDS[i],rp);
+            v.setOnClickPendingIntent(PRICE_VERTICAL_IDS[i],rp);
+            v.setOnClickPendingIntent(PRICE_RIGHT_IDS[i],rp);
+        }
 
         Intent s=new Intent(c,WidgetSettingsActivity.class).setAction("com.mehdi.tgjuwidget.SETTINGS").setData(Uri.parse("tgju://settings/"+id)).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id);
         PendingIntent sp=PendingIntent.getActivity(c,id+10000,s,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
