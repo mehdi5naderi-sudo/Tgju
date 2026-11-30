@@ -42,6 +42,10 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
     private static final int[] NAME_RIGHT_IDS = {R.id.nameRight1,R.id.nameRight2,R.id.nameRight3,R.id.nameRight4,R.id.nameRight5,R.id.nameRight6,R.id.nameRight7,R.id.nameRight8,R.id.nameRight9};
     private static final int[] PCT_IDS = {R.id.pct1,R.id.pct2,R.id.pct3,R.id.pct4,R.id.pct5,R.id.pct6,R.id.pct7,R.id.pct8,R.id.pct9};
     private static final int[] TIME_IDS = {R.id.time1,R.id.time2,R.id.time3,R.id.time4,R.id.time5,R.id.time6,R.id.time7,R.id.time8,R.id.time9};
+    private static final int[] PCT_INLINE_IDS = {R.id.pctInline1,R.id.pctInline2,R.id.pctInline3,R.id.pctInline4,R.id.pctInline5,R.id.pctInline6,R.id.pctInline7,R.id.pctInline8,R.id.pctInline9};
+    private static final int[] TIME_INLINE_IDS = {R.id.timeInline1,R.id.timeInline2,R.id.timeInline3,R.id.timeInline4,R.id.timeInline5,R.id.timeInline6,R.id.timeInline7,R.id.timeInline8,R.id.timeInline9};
+    private static final int[] META_VERTICAL_IDS = {R.id.metaVertical1,R.id.metaVertical2,R.id.metaVertical3,R.id.metaVertical4,R.id.metaVertical5,R.id.metaVertical6,R.id.metaVertical7,R.id.metaVertical8,R.id.metaVertical9};
+    private static final int[] META_HORIZONTAL_IDS = {R.id.metaHorizontal1,R.id.metaHorizontal2,R.id.metaHorizontal3,R.id.metaHorizontal4,R.id.metaHorizontal5,R.id.metaHorizontal6,R.id.metaHorizontal7,R.id.metaHorizontal8,R.id.metaHorizontal9};
     private static final int[] META_IDS = {R.id.meta1,R.id.meta2,R.id.meta3,R.id.meta4,R.id.meta5,R.id.meta6,R.id.meta7,R.id.meta8,R.id.meta9};
     private static final int[] ROW_IDS = {R.id.row1,R.id.row2,R.id.row3,R.id.row4,R.id.row5,R.id.row6,R.id.row7,R.id.row8,R.id.row9};
     private static final int REFRESH_PROGRESS_ID = R.id.refreshProgress;
@@ -103,7 +107,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setTextViewTextSize(NAME_VERTICAL_IDS[i],2,ns);
             v.setTextViewTextSize(NAME_RIGHT_IDS[i],2,ns);
             v.setTextViewTextSize(PCT_IDS[i],2,pct);
-            v.setTextViewTextSize(TIME_IDS[i],2,ts);
+            v.setTextViewTextSize(TIME_IDS[i],2,ts);\n            v.setTextViewTextSize(PCT_INLINE_IDS[i],2,pct);\n            v.setTextViewTextSize(TIME_INLINE_IDS[i],2,ts);\n            v.setViewVisibility(META_VERTICAL_IDS[i],metaLayout==1?View.GONE:View.VISIBLE);\n            v.setViewVisibility(META_HORIZONTAL_IDS[i],metaLayout==1?View.VISIBLE:View.GONE);
             if (android.os.Build.VERSION.SDK_INT >= 31) {
                 v.setViewLayoutWidth(META_IDS[i],metaLayout==1?pctWidth+timeWidth:metaWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
                 // Only apply fixed child widths in horizontal mode. Passing -1 with
@@ -111,13 +115,13 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
                 // and can make Android reject the entire widget layout.
                 if (metaLayout == 1) {
                     v.setViewLayoutWidth(PCT_IDS[i],pctWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
-                    v.setViewLayoutWidth(TIME_IDS[i],timeWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
+                    v.setViewLayoutWidth(TIME_INLINE_IDS[i],timeWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);\n                    v.setViewLayoutWidth(PCT_INLINE_IDS[i],pctWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
                 }
             }
             // Keep meta orientation fixed in XML; dynamic setOrientation breaks widget rendering on some launchers.
             if(gap>0)v.setViewLayoutMargin(ROW_IDS[i],RemoteViews.MARGIN_BOTTOM,gap,android.util.TypedValue.COMPLEX_UNIT_DIP);
             if(metaGap!=0)v.setViewLayoutMargin(PCT_IDS[i],RemoteViews.MARGIN_BOTTOM,metaGap,android.util.TypedValue.COMPLEX_UNIT_DIP);
-            v.setTextColor(NAME_IDS[i],muted); v.setTextColor(NAME_RIGHT_IDS[i],muted); v.setTextColor(TIME_IDS[i],muted);
+            v.setTextColor(NAME_IDS[i],muted); v.setTextColor(NAME_RIGHT_IDS[i],muted); v.setTextColor(TIME_IDS[i],muted); v.setTextColor(TIME_INLINE_IDS[i],muted);
             v.setViewVisibility(NAME_IDS[i],View.GONE);
             v.setViewVisibility(NAME_INLINE_IDS[i],showNames&&namePosition==1?View.VISIBLE:View.GONE);
             v.setViewVisibility(NAME_VERTICAL_IDS[i],showNames&&namePosition==2?View.VISIBLE:View.GONE);
@@ -127,7 +131,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setViewVisibility(PRICE_VERTICAL_IDS[i],namePosition==2?View.VISIBLE:View.GONE);
             v.setViewVisibility(PRICE_RIGHT_IDS[i],namePosition==3?View.VISIBLE:View.GONE);
             v.setViewVisibility(PCT_IDS[i],showPct?View.VISIBLE:View.GONE);
-            v.setViewVisibility(TIME_IDS[i],showTime?View.VISIBLE:View.GONE);
+            v.setViewVisibility(TIME_IDS[i],showTime?View.VISIBLE:View.GONE);\n            v.setViewVisibility(PCT_INLINE_IDS[i],showPct?View.VISIBLE:View.GONE);\n            v.setViewVisibility(TIME_INLINE_IDS[i],showTime?View.VISIBLE:View.GONE);
         }
         // The selected five, six, or seven static rows share the available height equally.
         // The layout itself defines the three columns for right-title mode:
@@ -154,7 +158,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         // Tapping percentage or time opens settings; every other area refreshes.
         for(int i=0;i<SLOT_COUNT;i++){
             v.setOnClickPendingIntent(PCT_IDS[i],sp);
-            v.setOnClickPendingIntent(TIME_IDS[i],sp);
+            v.setOnClickPendingIntent(TIME_IDS[i],sp);\n            v.setOnClickPendingIntent(PCT_INLINE_IDS[i],sp);\n            v.setOnClickPendingIntent(TIME_INLINE_IDS[i],sp);
         }
         return v;
     }
@@ -423,7 +427,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setTextViewText(PRICE_VERTICAL_IDS[i],digits(price,en)); v.setTextColor(PRICE_VERTICAL_IDS[i],color);
             v.setTextViewText(PRICE_RIGHT_IDS[i],digits(price,en)); v.setTextColor(PRICE_RIGHT_IDS[i],color);
             v.setTextViewText(PCT_IDS[i],digits(pct,en)); v.setTextColor(PCT_IDS[i],timeTextColor);
-            v.setTextViewText(TIME_IDS[i],digits(time,en)); v.setTextColor(TIME_IDS[i],timeTextColor);
+            v.setTextViewText(TIME_IDS[i],digits(time,en)); v.setTextColor(TIME_IDS[i],timeTextColor);\n            v.setTextViewText(PCT_INLINE_IDS[i],digits(pct,en)); v.setTextColor(PCT_INLINE_IDS[i],timeTextColor);\n            v.setTextViewText(TIME_INLINE_IDS[i],digits(time,en)); v.setTextColor(TIME_INLINE_IDS[i],timeTextColor);
         }
         final long failedAt=ok?0L:android.os.SystemClock.elapsedRealtime();
         p.edit().putBoolean("refreshFailed",!ok).putLong("refreshFailedAt",failedAt).apply();
