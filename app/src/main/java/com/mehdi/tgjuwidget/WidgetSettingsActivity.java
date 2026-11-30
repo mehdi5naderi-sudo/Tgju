@@ -54,7 +54,7 @@ public class WidgetSettingsActivity extends Activity {
             @Override public void onNothingSelected(android.widget.AdapterView<?> parent){}
         });
         root.addView(heading("اندازه فونت (sp)"),lpTop());
-        priceSize=field(root,"قیمت","18");pctSize=field(root,"درصد","10");timeSize=field(root,"ساعت/تاریخ","8");refreshSize=field(root,"متن رفرش","7");nameSize=field(root,"نام شاخص","8");
+        priceSize=field(root,"قیمت","22");pctSize=field(root,"درصد","13");timeSize=field(root,"ساعت/تاریخ","11");refreshSize=field(root,"متن رفرش","9");nameSize=field(root,"نام شاخص","10");
         root.addView(heading("زبان کل ویجت"),lpTop());language=spinner(root,new String[]{"فارسی","English"});
         root.addView(heading("فرمت تاریخ بدون ساعت"),lpTop());dateFormat=spinner(root,new String[]{"23/06","23 - 06","23.06","1405/06/23","23 شهریور","مخفی"});
         root.addView(heading("ترتیب تاریخ کوتاه"),lpTop());dateOrder=spinner(root,new String[]{"اول ماه (06/23)","اول روز (23/06)"});
@@ -96,7 +96,7 @@ public class WidgetSettingsActivity extends Activity {
         java.util.ArrayList<String> oldExtras=new java.util.ArrayList<>();
         for(int i=5;i<SLOT_COUNT;i++){String k=p.getString("key"+i,"");if(!k.isEmpty()&&!oldExtras.contains(k))oldExtras.add(k);}
         for(int i=5;i<=6;i++){String k=(i-5)<oldExtras.size()?oldExtras.get(i-5):"";int sel=0;for(int j=0;j<KEYS.length;j++)if(KEYS[j].equals(k)){sel=j+1;break;}spinners[i].setSelection(sel);}
-        priceSize.setText(String.valueOf(p.getInt("priceSize",18)));pctSize.setText(String.valueOf(p.getInt("pctSize",10)));timeSize.setText(String.valueOf(p.getInt("timeSize",8)));refreshSize.setText(String.valueOf(p.getInt("refreshSize",7)));nameSize.setText(String.valueOf(p.getInt("nameSize",8)));
+        priceSize.setText(String.valueOf(p.getInt("priceSize",22)));pctSize.setText(String.valueOf(p.getInt("pctSize",13)));timeSize.setText(String.valueOf(p.getInt("timeSize",11)));refreshSize.setText(String.valueOf(p.getInt("refreshSize",9)));nameSize.setText(String.valueOf(p.getInt("nameSize",10)));
         language.setSelection(p.getString("lang","fa").equals("en")?1:0);int savedDateFormat=p.getInt("dateFormat",0);dateFormat.setSelection(Math.max(0,Math.min(dateFormat.getCount()-1,savedDateFormat)));dateOrder.setSelection(Math.max(0,Math.min(dateOrder.getCount()-1,p.getInt("dateOrder",0))));
         int extraCount=0;for(int i=5;i<SLOT_COUNT;i++)if(!p.getString("key"+i,"").isEmpty())extraCount++;
         int inferredCount=Math.max(5,Math.min(7,5+extraCount));
@@ -127,7 +127,7 @@ public class WidgetSettingsActivity extends Activity {
             int sel=i<count?spinners[i].getSelectedItemPosition():0;
             e.putString("key"+i,sel==0?"":KEYS[sel-1]);
         }
-        e.putInt("priceSize",num(priceSize,18,8,30)).putInt("pctSize",num(pctSize,10,6,20)).putInt("timeSize",num(timeSize,8,6,18)).putInt("refreshSize",num(refreshSize,7,5,18)).putInt("nameSize",num(nameSize,8,5,16));
+        e.putInt("priceSize",num(priceSize,22,8,36)).putInt("pctSize",num(pctSize,13,6,24)).putInt("timeSize",num(timeSize,11,6,22)).putInt("refreshSize",num(refreshSize,9,5,20)).putInt("nameSize",num(nameSize,10,5,20));
         e.putString("lang",language.getSelectedItemPosition()==1?"en":"fa").putInt("dateFormat",dateFormat.getSelectedItemPosition()).putInt("dateOrder",dateOrder.getSelectedItemPosition());
         e.putBoolean("showNames",showNames.isChecked()).putInt("namePosition",namePosition.getSelectedItemPosition()+1).putInt("metaWidth",selectedMetaWidth()).putInt("metaLayout",metaLayout.getSelectedItemPosition()).putInt("timeWidth",selectedTimeWidth()).putInt("pctWidth",selectedPctWidth()).putBoolean("showPct",showPct.isChecked()).putBoolean("showTime",showTime.isChecked()).putBoolean("showRefresh",showRefresh.isChecked()).putInt("displayCount",count);
         e.putInt("bgColor",color(bgColor.getText().toString(),Color.BLACK)).putInt("bgAlpha",num(bgAlpha,100,0,100)).putInt("mutedColor",color(mutedColor.getText().toString(),Color.LTGRAY));
@@ -144,7 +144,7 @@ public class WidgetSettingsActivity extends Activity {
         android.content.SharedPreferences from=getSharedPreferences("widget_"+fromId,Context.MODE_PRIVATE);
         android.content.SharedPreferences.Editor to=getSharedPreferences("widget_"+toId,Context.MODE_PRIVATE).edit();
         for(int i=0;i<SLOT_COUNT;i++)to.putString("key"+i,from.getString("key"+i,i<5?KEYS[i]:""));
-        to.putInt("priceSize",from.getInt("priceSize",18)).putInt("pctSize",from.getInt("pctSize",10)).putInt("timeSize",from.getInt("timeSize",8)).putInt("refreshSize",from.getInt("refreshSize",7)).putInt("nameSize",from.getInt("nameSize",8));
+        to.putInt("priceSize",from.getInt("priceSize",22)).putInt("pctSize",from.getInt("pctSize",13)).putInt("timeSize",from.getInt("timeSize",11)).putInt("refreshSize",from.getInt("refreshSize",9)).putInt("nameSize",from.getInt("nameSize",10));
         to.putString("lang",from.getString("lang","fa")).putInt("dateFormat",from.getInt("dateFormat",0)).putInt("dateOrder",from.getInt("dateOrder",0));
         to.putBoolean("showNames",from.getBoolean("showNames",true)).putInt("namePosition",from.getInt("namePosition",0)).putInt("metaWidth",from.getInt("metaWidth",40)).putInt("metaLayout",from.getInt("metaLayout",0)).putInt("timeWidth",from.getInt("timeWidth",40)).putInt("pctWidth",from.getInt("pctWidth",40)).putBoolean("showPct",from.getBoolean("showPct",true)).putBoolean("showTime",from.getBoolean("showTime",true)).putBoolean("showRefresh",from.getBoolean("showRefresh",true)).putInt("displayCount",from.getInt("displayCount",5));
         to.putInt("bgColor",from.getInt("bgColor",Color.BLACK)).putInt("bgAlpha",from.getInt("bgAlpha",100)).putInt("mutedColor",from.getInt("mutedColor",Color.LTGRAY)).putInt("rowSpace",from.getInt("rowSpace",0)).putInt("metaGap",from.getInt("metaGap",0)).putInt("padding",from.getInt("padding",4)).apply();
