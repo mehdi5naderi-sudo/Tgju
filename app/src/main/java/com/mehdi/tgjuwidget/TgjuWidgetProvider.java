@@ -146,8 +146,8 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             boolean showDash=showPct&&showTime;
             v.setViewVisibility(DASH_VERTICAL_IDS[i],metaLayout==1||!showDash?View.GONE:View.VISIBLE);
             v.setViewVisibility(DASH_HORIZONTAL_IDS[i],metaLayout==1&&showDash?View.VISIBLE:View.GONE);
-            v.setTextColor(DASH_VERTICAL_IDS[i],timeTextColor);
-            v.setTextColor(DASH_HORIZONTAL_IDS[i],timeTextColor);
+            v.setTextColor(DASH_VERTICAL_IDS[i],muted);
+            v.setTextColor(DASH_HORIZONTAL_IDS[i],muted);
         }
         // The selected five, six, or seven static rows share the available height equally.
         // The layout itself defines the three columns for right-title mode:
@@ -407,7 +407,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         boolean showNames=p.getBoolean("showNames",true);
         for(int i=0;i<SLOT_COUNT;i++){
             String k=p.getString("key"+i,i<5?DEFAULT_KEYS[i]:""); JSONObject o=k.isEmpty()?null:d.get(k);
-            String price="—",pct="—",time="—"; int color=Color.LTGRAY; int timeTextColor=Color.LTGRAY;
+            String price="—",pct="—",time="—"; int color=Color.LTGRAY; int muted=Color.LTGRAY;
             if(o!=null){
                 price=price(o,k); double dp=o.optDouble("dp",Double.NaN); String dt=o.optString("dt","");
                 if(!Double.isNaN(dp)){pct=percent(dp,en);color="high".equalsIgnoreCase(dt)?GREEN:"low".equalsIgnoreCase(dt)?RED:YELLOW;}
@@ -421,15 +421,15 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
                 }else{
                     time=formatTimeOrDate(rawTime,p.getInt("dateFormat",0),p.getInt("dateOrder",0),en);
                 }
-                timeTextColor=stale?YELLOW:timeColor(rawTime,color);
+                muted=stale?YELLOW:timeColor(rawTime,color);
                 p.edit().putString("lastPrice"+i,price).putString("lastPct"+i,pct).putString("lastTime"+i,time)
-                        .putInt("lastColor"+i,color).putInt("lastTimeColor"+i,timeTextColor).apply();
+                        .putInt("lastColor"+i,color).putInt("lastTimeColor"+i,muted).apply();
             } else {
                 price=p.getString("lastPrice"+i,"—");
                 pct=p.getString("lastPct"+i,"—");
                 time=p.getString("lastTime"+i,"—");
                 color=p.getInt("lastColor"+i,Color.LTGRAY);
-                timeTextColor=p.getInt("lastTimeColor"+i,color);
+                muted=p.getInt("lastTimeColor"+i,color);
             }
             String name=showNames&&!k.isEmpty()?nameFor(k,en):"";
             v.setTextViewText(NAME_IDS[i],name);
@@ -445,10 +445,10 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setTextViewText(PRICE_INLINE_IDS[i],digits(price,en)); v.setTextColor(PRICE_INLINE_IDS[i],color);
             v.setTextViewText(PRICE_VERTICAL_IDS[i],digits(price,en)); v.setTextColor(PRICE_VERTICAL_IDS[i],color);
             v.setTextViewText(PRICE_RIGHT_IDS[i],digits(price,en)); v.setTextColor(PRICE_RIGHT_IDS[i],color);
-            v.setTextViewText(PCT_IDS[i],digits(pct,en)); v.setTextColor(PCT_IDS[i],timeTextColor);
-            v.setTextViewText(TIME_IDS[i],digits(time,en)); v.setTextColor(TIME_IDS[i],timeTextColor);
-            v.setTextViewText(PCT_INLINE_IDS[i],digits(pct,en)); v.setTextColor(PCT_INLINE_IDS[i],timeTextColor);
-            v.setTextViewText(TIME_INLINE_IDS[i],digits(time,en)); v.setTextColor(TIME_INLINE_IDS[i],timeTextColor);
+            v.setTextViewText(PCT_IDS[i],digits(pct,en)); v.setTextColor(PCT_IDS[i],muted);
+            v.setTextViewText(TIME_IDS[i],digits(time,en)); v.setTextColor(TIME_IDS[i],muted);
+            v.setTextViewText(PCT_INLINE_IDS[i],digits(pct,en)); v.setTextColor(PCT_INLINE_IDS[i],muted);
+            v.setTextViewText(TIME_INLINE_IDS[i],digits(time,en)); v.setTextColor(TIME_INLINE_IDS[i],muted);
         }
         final long failedAt=ok?0L:android.os.SystemClock.elapsedRealtime();
         p.edit().putBoolean("refreshFailed",!ok).putLong("refreshFailedAt",failedAt).apply();
