@@ -44,6 +44,8 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
     private static final int[] TIME_IDS = {R.id.time1,R.id.time2,R.id.time3,R.id.time4,R.id.time5,R.id.time6,R.id.time7,R.id.time8,R.id.time9};
     private static final int[] PCT_INLINE_IDS = {R.id.pctInline1,R.id.pctInline2,R.id.pctInline3,R.id.pctInline4,R.id.pctInline5,R.id.pctInline6,R.id.pctInline7,R.id.pctInline8,R.id.pctInline9};
     private static final int[] TIME_INLINE_IDS = {R.id.timeInline1,R.id.timeInline2,R.id.timeInline3,R.id.timeInline4,R.id.timeInline5,R.id.timeInline6,R.id.timeInline7,R.id.timeInline8,R.id.timeInline9};
+    private static final int[] DASH_VERTICAL_IDS = {R.id.dashVertical1,R.id.dashVertical2,R.id.dashVertical3,R.id.dashVertical4,R.id.dashVertical5,R.id.dashVertical6,R.id.dashVertical7,R.id.dashVertical8,R.id.dashVertical9};
+    private static final int[] DASH_HORIZONTAL_IDS = {R.id.dashHorizontal1,R.id.dashHorizontal2,R.id.dashHorizontal3,R.id.dashHorizontal4,R.id.dashHorizontal5,R.id.dashHorizontal6,R.id.dashHorizontal7,R.id.dashHorizontal8,R.id.dashHorizontal9};
     private static final int[] META_VERTICAL_IDS = {R.id.metaVertical1,R.id.metaVertical2,R.id.metaVertical3,R.id.metaVertical4,R.id.metaVertical5,R.id.metaVertical6,R.id.metaVertical7,R.id.metaVertical8,R.id.metaVertical9};
     private static final int[] META_HORIZONTAL_IDS = {R.id.metaHorizontal1,R.id.metaHorizontal2,R.id.metaHorizontal3,R.id.metaHorizontal4,R.id.metaHorizontal5,R.id.metaHorizontal6,R.id.metaHorizontal7,R.id.metaHorizontal8,R.id.metaHorizontal9};
     private static final int[] META_IDS = {R.id.meta1,R.id.meta2,R.id.meta3,R.id.meta4,R.id.meta5,R.id.meta6,R.id.meta7,R.id.meta8,R.id.meta9};
@@ -115,7 +117,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setViewVisibility(META_VERTICAL_IDS[i],metaLayout==1?View.GONE:View.VISIBLE);
             v.setViewVisibility(META_HORIZONTAL_IDS[i],metaLayout==1?View.VISIBLE:View.GONE);
             if (android.os.Build.VERSION.SDK_INT >= 31) {
-                v.setViewLayoutWidth(META_IDS[i],metaLayout==1?pctWidth+timeWidth:metaWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
+                v.setViewLayoutWidth(META_IDS[i],metaLayout==1?pctWidth+timeWidth+8:metaWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
                 // Only apply fixed child widths in horizontal mode. Passing -1 with
                 // COMPLEX_UNIT_DIP is not a valid MATCH_PARENT value in RemoteViews
                 // and can make Android reject the entire widget layout.
@@ -141,6 +143,11 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setViewVisibility(TIME_IDS[i],showTime?View.VISIBLE:View.GONE);
             v.setViewVisibility(PCT_INLINE_IDS[i],showPct?View.VISIBLE:View.GONE);
             v.setViewVisibility(TIME_INLINE_IDS[i],showTime?View.VISIBLE:View.GONE);
+            boolean showDash=showPct&&showTime;
+            v.setViewVisibility(DASH_VERTICAL_IDS[i],metaLayout==1||!showDash?View.GONE:View.VISIBLE);
+            v.setViewVisibility(DASH_HORIZONTAL_IDS[i],metaLayout==1&&showDash?View.VISIBLE:View.GONE);
+            v.setTextColor(DASH_VERTICAL_IDS[i],timeTextColor);
+            v.setTextColor(DASH_HORIZONTAL_IDS[i],timeTextColor);
         }
         // The selected five, six, or seven static rows share the available height equally.
         // The layout itself defines the three columns for right-title mode:
