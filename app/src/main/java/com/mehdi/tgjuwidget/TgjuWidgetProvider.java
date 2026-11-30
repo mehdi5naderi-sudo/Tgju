@@ -181,10 +181,17 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         PendingIntent sp=PendingIntent.getActivity(c,id+10000,s,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         // Tapping percentage or time opens settings; every other area refreshes.
         for(int i=0;i<SLOT_COUNT;i++){
+            // Make the entire percentage/time area open settings, including empty
+            // space around the text; this takes precedence over the root refresh.
+            v.setOnClickPendingIntent(META_IDS[i],sp);
+            v.setOnClickPendingIntent(META_VERTICAL_IDS[i],sp);
+            v.setOnClickPendingIntent(META_HORIZONTAL_IDS[i],sp);
             v.setOnClickPendingIntent(PCT_IDS[i],sp);
             v.setOnClickPendingIntent(TIME_IDS[i],sp);
             v.setOnClickPendingIntent(PCT_INLINE_IDS[i],sp);
             v.setOnClickPendingIntent(TIME_INLINE_IDS[i],sp);
+            v.setOnClickPendingIntent(DASH_VERTICAL_IDS[i],sp);
+            v.setOnClickPendingIntent(DASH_HORIZONTAL_IDS[i],sp);
         }
         return v;
     }
