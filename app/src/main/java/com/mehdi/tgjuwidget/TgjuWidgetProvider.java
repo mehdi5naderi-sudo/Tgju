@@ -165,7 +165,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
                     v.setViewLayoutWidth(TIME_IDS[i],timeWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
                 }
             }
-            v.setInt(META_IDS[i],"setOrientation",metaLayout==1?android.widget.LinearLayout.HORIZONTAL:android.widget.LinearLayout.VERTICAL);
+            // Keep meta orientation fixed in XML; dynamic setOrientation breaks widget rendering on some launchers.
             if(gap>0)v.setViewLayoutMargin(ROW_IDS[i],RemoteViews.MARGIN_BOTTOM,gap,android.util.TypedValue.COMPLEX_UNIT_DIP);
             if(metaGap!=0)v.setViewLayoutMargin(PCT_IDS[i],RemoteViews.MARGIN_BOTTOM,metaGap,android.util.TypedValue.COMPLEX_UNIT_DIP);
             v.setTextColor(NAME_IDS[i],muted); v.setTextColor(NAME_RIGHT_IDS[i],muted); v.setTextColor(TIME_IDS[i],muted);
