@@ -117,7 +117,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setViewVisibility(META_VERTICAL_IDS[i],metaLayout==1?View.GONE:View.VISIBLE);
             v.setViewVisibility(META_HORIZONTAL_IDS[i],metaLayout==1?View.VISIBLE:View.GONE);
             if (android.os.Build.VERSION.SDK_INT >= 31) {
-                v.setViewLayoutWidth(META_IDS[i],metaLayout==1?pctWidth+timeWidth+8:metaWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
+                v.setViewLayoutWidth(META_IDS[i],metaLayout==1?pctWidth+timeWidth+4:metaWidth,android.util.TypedValue.COMPLEX_UNIT_DIP);
                 // Only apply fixed child widths in horizontal mode. Passing -1 with
                 // COMPLEX_UNIT_DIP is not a valid MATCH_PARENT value in RemoteViews
                 // and can make Android reject the entire widget layout.
