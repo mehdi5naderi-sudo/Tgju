@@ -31,8 +31,12 @@ def settings_for(chat_id):
 def api_json(url, payload=None, headers=None):
     data = None if payload is None else json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers or {}, method="GET" if data is None else "POST")
-    with urllib.request.urlopen(req, timeout=15) as response:
-        return json.loads(response.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=15) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")[:1200]
+        raise RuntimeError(f"HTTP {error.code}: {detail}") from error
 
 def telegram(method, payload):
     token = os.environ["TGJU_BOT_TOKEN"]
@@ -356,8 +360,9 @@ class handler(BaseHTTPRequestHandler):
                     try:
                         hide_reply_keyboard(chat_id)
                         send_price_widget(chat_id)
-                    except Exception:
-                        reply(chat_id, "⚠️ ارسال داشبورد تعاملی ممکن نشد. لطفاً تلگرام را به‌روز کنید.")
+                    except Exception as error:
+                        detail = html.escape(str(error)[:900])
+                        reply(chat_id, "⚠️ خطای واقعی هنگام ارسال داشبورد:\n<code>" + detail + "</code>")
                 else:
                     reply(chat_id, "برای نمایش داشبورد، دستور /start را بفرستید.")
             self.send_response(200)
