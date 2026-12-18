@@ -14,8 +14,8 @@ TGJU_KEYS = [
     ("price_dollar_rl", "دلار", ""),
     ("geram18", "گرم", ""),
     ("sekee", "امامی", ""),
-    ("ime_fund_kahroba", "کهربا", ""),
-    ("ime_fund_ayar", "عیار", ""),
+    ("ime_fund_kahroba_tsetmc", "کهربا", ""),
+    ("ime_fund_ayar_tsetmc", "عیار", ""),
     ("ons", "انس", ""),
     ("oil_brent", "برنت", ""),
     ("gc30", "بورس", ""),
@@ -96,6 +96,38 @@ def format_time(value):
     # If the source includes HH:MM:SS, omit seconds.
     return fa_digits(re.sub(r"(\d{1,2}:\d{2}):\d{2}", r"\1", text))
 
+def fetch_tsetmc(ins_code):
+    url = "https://cdn.tsetmc.com/api/ClosingPrice/GetClosingPriceInfo/" + ins_code
+    request = urllib.request.Request(
+        url + "?_=" + str(int(time.time() * 1000)),
+        headers={"Accept": "application/json, text/plain, */*"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        info = payload.get("closingPriceInfo", payload) if isinstance(payload, dict) else {}
+        price = numeric(info.get("pDrCotVal"))
+        yesterday = numeric(info.get("priceYesterday"))
+        if price is None or price <= 0:
+            raise ValueError("فیلد pDrCotVal معتبر نیست")
+        change = ((price - yesterday) / yesterday * 100) if yesterday and yesterday > 0 else 0
+        raw_seconds = numeric(info.get("lastHEven"))
+        stamp = "—"
+        if raw_seconds is not None and raw_seconds >= 0:
+            seconds = int(raw_seconds)
+            hour, minute, second = seconds // 10000, (seconds // 100) % 100, seconds % 100
+            if hour < 24 and minute < 60 and second < 60:
+                stamp = f"{hour:02d}:{minute:02d}:{second:02d}"
+        return {
+            "p": str(price),
+            "dp": str(change),
+            "dt": "high" if change > 0 else ("low" if change < 0 else ""),
+            "t": stamp,
+        }
+    except Exception as error:
+        return {"error": str(error)}
+
+
 def fetch_widget_data(chat_id):
     settings = settings_for(chat_id)
     url = "https://call1.tgju.org/ajax.json?_=" + str(int(time.time() * 1000))
@@ -103,6 +135,10 @@ def fetch_widget_data(chat_id):
     current = data.get("current", {}) if isinstance(data, dict) else {}
     if not isinstance(current, dict):
         current = {}
+    # These two fund prices must come directly from TSETMC, matching the Android widget.
+    kahroba, ayar = fetch_tsetmc("25559236668122210"), fetch_tsetmc("34144395039913458")
+    current["ime_fund_kahroba_tsetmc"] = kahroba
+    current["ime_fund_ayar_tsetmc"] = ayar
     rows = []
     found = 0
     for slug, label, _unit in TGJU_KEYS:
