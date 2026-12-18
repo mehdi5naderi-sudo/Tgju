@@ -262,14 +262,50 @@ def hide_reply_keyboard(chat_id):
     })
 
 
-def send_price_widget(chat_id):
-    state = fetch_widget_data(chat_id)
-    return telegram("sendWidget", {
+def dashboard_text(chat_id):
+    state = json.loads(fetch_widget_data(chat_id))
+    lines = ["📊 داشبورد قیمت‌ها", ""]
+    for item in state["rows"]:
+        parts = [item["name"] + ": " + item["price"]]
+        if item.get("change"):
+            parts.append(item["change"])
+        if item.get("time"):
+            parts.append("⏱ " + item["time"])
+        lines.append(" | ".join(parts))
+    lines.extend(["", "آخرین دریافت: " + state["updated"]])
+    return "\n".join(lines)
+
+def dashboard_keyboard():
+    return {"inline_keyboard": [[{"text": "🔄 به‌روزرسانی", "callback_data": "refresh_prices"}]]}
+
+def send_price_dashboard(chat_id):
+    return telegram("sendMessage", {
         "chat_id": chat_id,
-        "html": widget_html(),
-        "allow_queries": True,
-        "chat_data": state,
+        "text": dashboard_text(chat_id),
+        "reply_markup": dashboard_keyboard(),
+        "disable_web_page_preview": True,
     })
+
+def handle_price_callback(callback):
+    callback_id = callback.get("id")
+    message = callback.get("message") or {}
+    chat_id = (message.get("chat") or {}).get("id")
+    message_id = message.get("message_id")
+    if callback.get("data") != "refresh_prices" or not chat_id or not message_id:
+        telegram("answerCallbackQuery", {"callback_query_id": callback_id})
+        return
+    telegram("answerCallbackQuery", {"callback_query_id": callback_id, "text": "در حال به‌روزرسانی…"})
+    try:
+        telegram("editMessageText", {
+            "chat_id": chat_id,
+            "message_id": message_id,
+            "text": dashboard_text(chat_id),
+            "reply_markup": dashboard_keyboard(),
+            "disable_web_page_preview": True,
+        })
+    except Exception as error:
+        if "message is not modified" not in str(error).lower():
+            raise
 
 def handle_widget_query(query):
     query_id = query.get("id")
@@ -350,16 +386,14 @@ class handler(BaseHTTPRequestHandler):
             if widget_query:
                 handle_widget_query(widget_query)
             elif callback:
-                # Old inline-keyboard actions are no longer part of the dashboard flow.
-                telegram("answerCallbackQuery", {"callback_query_id": callback.get("id")})
+                handle_price_callback(callback)
             elif message:
                 chat_id = message.get("chat", {}).get("id")
                 command = str(message.get("text", "")).strip().lower()
                 command_name = command.split()[0].split("@")[0] if command else ""
                 if command_name in ("/start", "/price", "/prices", "/widget", "/settings") or command in ("تنظیمات", "داشبورد", "قیمت", "قیمت‌ها", "قیمت ها", "بروزرسانی"):
                     try:
-                        hide_reply_keyboard(chat_id)
-                        send_price_widget(chat_id)
+                        send_price_dashboard(chat_id)
                     except Exception as error:
                         detail = html.escape(str(error)[:900])
                         reply(chat_id, "⚠️ خطای واقعی هنگام ارسال داشبورد:\n<code>" + detail + "</code>")
