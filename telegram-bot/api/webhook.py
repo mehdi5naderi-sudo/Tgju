@@ -5,6 +5,7 @@ import re
 import urllib.parse
 import urllib.request
 import time
+import threading
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from http.server import BaseHTTPRequestHandler
@@ -379,10 +380,25 @@ class handler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length", "0"))
             update = json.loads(self.rfile.read(length).decode("utf-8"))
+        except Exception as error:
+            self.log_error("Invalid Telegram webhook request: %s", error)
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"ok")
+            return
+
+        # Acknowledge Telegram immediately. Price providers can be slow, so do not
+        # keep the webhook request (or Render's health checks) waiting for them.
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"ok")
+        threading.Thread(target=self.process_update, args=(update,), daemon=True).start()
+
+    def process_update(self, update):
+        try:
             message = update.get("message") or update.get("edited_message")
             callback = update.get("callback_query")
             widget_query = update.get("widget_query")
-            chat_id = None
             if widget_query:
                 handle_widget_query(widget_query)
             elif callback:
@@ -395,17 +411,13 @@ class handler(BaseHTTPRequestHandler):
                     try:
                         send_price_dashboard(chat_id)
                     except Exception as error:
+                        self.log_error("Dashboard send failed: %s", error)
                         detail = html.escape(str(error)[:900])
-                        reply(chat_id, "⚠️ خطای واقعی هنگام ارسال داشبورد:\n<code>" + detail + "</code>")
+                        reply(chat_id, "⚠️ خطای واقعی هنگام ارسال داشبورد:\\n<code>" + detail + "</code>")
                 else:
                     reply(chat_id, "برای نمایش داشبورد، دستور /start را بفرستید.")
-            self.send_response(200)
-            self.end_headers()
-            self.wfile.write(b"ok")
-        except Exception:
-            self.send_response(200)
-            self.end_headers()
-            self.wfile.write(b"ok")
+        except Exception as error:
+            self.log_error("Telegram update processing failed: %s", error)
 
     def do_GET(self):
         self.send_response(200)
