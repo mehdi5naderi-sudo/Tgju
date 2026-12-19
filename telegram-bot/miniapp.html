@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="color-scheme" content="light dark">
+<title>داشبورد قیمت‌ها</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:var(--tg-theme-bg-color,#101820);--card:var(--tg-theme-secondary-bg-color,#1b2733);--fg:var(--tg-theme-text-color,#fff);--hint:var(--tg-theme-hint-color,#9aa8b5);--line:var(--tg-theme-section-separator-color,#33404c);--accent:var(--tg-theme-button-color,#2481cc)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:var(--fg);font-family:Tahoma,Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 16px}
+h1{font-size:20px;margin:0;font-weight:800}
+#updated{font-size:12px;color:var(--hint);white-space:nowrap}
+#rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{min-width:0;padding:13px 11px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.name{font-size:15px;font-weight:700;margin-bottom:12px}
+.price{font-size:19px;font-weight:800;direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:10px;font-size:12px}
+.change{direction:ltr;white-space:nowrap;font-weight:700}.time{color:var(--hint);white-space:nowrap}
+.positive{color:#20b879}.negative{color:#ed6262}.neutral{color:var(--hint)}
+footer{margin-top:16px;display:flex;justify-content:center}
+button{border:0;border-radius:12px;padding:12px 22px;background:var(--accent);color:var(--tg-theme-button-text-color,#fff);font:700 15px Tahoma,Arial,sans-serif}
+button:disabled{opacity:.6}
+#status{text-align:center;color:var(--hint);font-size:12px;margin-top:10px;min-height:18px}
+@media(max-width:340px){#rows{grid-template-columns:1fr}.price{font-size:21px}}
+</style>
+</head>
+<body>
+<header><h1>📊 داشبورد قیمت‌ها</h1><span id="updated">در حال دریافت…</span></header>
+<main id="rows"></main>
+<footer><button id="refresh" type="button">↻ به‌روزرسانی</button></footer>
+<div id="status" role="status"></div>
+<script>
+(function(){
+ const tg=window.Telegram&&window.Telegram.WebApp;
+ if(tg){tg.ready();tg.expand();}
+ const rows=document.getElementById('rows'),updated=document.getElementById('updated'),status=document.getElementById('status'),button=document.getElementById('refresh');
+ function node(tag,cls,value){const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=value;return el;}
+ async function load(){
+  button.disabled=true;status.textContent='در حال دریافت قیمت‌ها…';
+  try{
+   const response=await fetch('/api/prices?_='+Date.now(),{cache:'no-store'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const data=await response.json();rows.textContent='';
+   (data.rows||[]).forEach(item=>{
+    const tone=String(item.change||'').includes('🟢')?'positive':String(item.change||'').includes('🔴')?'negative':'neutral';
+    const card=node('section','card'),name=node('div','name',item.name),price=node('div','price '+tone,item.price);
+    const bottom=node('div','bottom'),change=node('span','change '+tone,item.change||''),time=node('span','time',item.time||'');
+    bottom.append(change,time);card.append(name,price,bottom);rows.append(card);
+   });
+   updated.textContent='آخرین دریافت: '+(data.updated||'—');status.textContent=(data.rows||[]).length?'':'داده‌ای دریافت نشد';
+  }catch(error){status.textContent='دریافت اطلاعات ناموفق بود؛ دوباره تلاش کنید.';}
+  finally{button.disabled=false;}
+ }
+ button.addEventListener('click',load);load();setInterval(load,60000);
+})();
+</script>
+</body>
+</html>
