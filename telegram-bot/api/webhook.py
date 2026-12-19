@@ -430,11 +430,6 @@ class handler(BaseHTTPRequestHandler):
                         detail = html.escape(str(error)[:900])
                         reply(chat_id, "⚠️ خطای واقعی هنگام ارسال داشبورد:\\n<code>" + detail + "</code>")
                 else:
-                    reply(chat_id, "برای نمایش داشبورد، دستور /start را بفرستید.\n")        except Exception as error:
-                        self.log_error("Dashboard send failed: %s", error)
-                        detail = html.escape(str(error)[:900])
-                        reply(chat_id, "⚠️ خطای واقعی هنگام ارسال داشبورد:\n<code>" + detail + "</code>")
-                else:
                     reply(chat_id, "برای نمایش داشبورد، دستور /start را بفرستید.")
         except Exception as error:
             self.log_error("Telegram update processing failed: %s", error)
