@@ -149,7 +149,9 @@ def fetch_widget_data(chat_id):
     for slug, label, _unit in TGJU_KEYS:
         item = current.get(slug)
         if not isinstance(item, dict) or item.get("p") is None:
-            continue
+            if slug not in ("ime_fund_kahroba_tsetmc", "ime_fund_ayar_tsetmc"):
+                continue
+            item = item if isinstance(item, dict) else {}
         found += 1
         rows.append({
             "name": label,
@@ -164,95 +166,6 @@ def fetch_widget_data(chat_id):
         "fonts": settings.get("fonts", {}),
         "updated": fa_digits(datetime.now(ZoneInfo("Asia/Tehran")).strftime("%H:%M")),
     }, ensure_ascii=False, separators=(",", ":"))
-
-def widget_html():
-    return """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-:root{color-scheme:light dark}
-*{box-sizing:border-box}
-body{margin:0;padding:2px;color:var(--tg-theme-text-color);background:var(--tg-theme-bg-color);font:14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 2px 12px}
-.brand{display:flex;align-items:center;gap:9px;min-width:0;direction:rtl}
-.logo{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:var(--tg-theme-secondary-bg-color);font-size:19px}
-h3{font-size:var(--font-title,20px);line-height:1.35;margin:0;font-weight:750;letter-spacing:0;direction:rtl;text-align:right;unicode-bidi:plaintext}
-.subtitle{font-size:10px;color:var(--tg-theme-hint-color);margin-top:3px;direction:rtl;text-align:right;unicode-bidi:plaintext}
-.stamp{font-size:10px;color:var(--tg-theme-hint-color);white-space:nowrap;background:var(--tg-theme-secondary-bg-color);padding:6px 8px;border-radius:20px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.card{min-width:0;padding:10px;border:1px solid var(--tg-theme-section-separator-color);border-radius:13px;background:var(--tg-theme-secondary-bg-color)}
-.card-top{display:flex;direction:ltr;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;min-width:0}
-.name{order:2;font-size:var(--font-name,20px);color:var(--tg-theme-text-color);font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;text-align:right;direction:rtl}
-.dot{width:6px;height:6px;border-radius:50%;background:var(--tg-theme-button-color);flex:none}
-.price{order:1;font-size:var(--font-price,20px);font-weight:800;line-height:1.25;letter-spacing:-.35px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;flex:none;max-width:62%;text-align:left;direction:ltr}
-.bottom{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:7px;min-height:16px}
-.change{font-size:var(--font-change,20px);font-weight:700;white-space:nowrap;direction:ltr;unicode-bidi:isolate;text-align:left}
-.time{font-size:var(--font-time,20px);font-weight:650;white-space:nowrap}
-.positive{color:#16a36a}.negative{color:#e05252}.neutral{color:var(--tg-theme-hint-color)}
-.footer{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:3px 1px 1px}
-.note{display:none}
-button{border:0;border-radius:10px;padding:9px 13px;background:var(--tg-theme-button-color);color:var(--tg-theme-button-text-color);font:600 12px system-ui,sans-serif;white-space:nowrap}
-button:disabled{opacity:.55}
-#settings{display:none;position:fixed;z-index:1000;left:8px;right:8px;top:52px;max-height:calc(100vh - 64px);overflow-y:auto;margin:0;padding:12px;border:1px solid var(--tg-theme-section-separator-color);border-radius:13px;background:var(--tg-theme-secondary-bg-color);box-shadow:0 8px 28px rgba(0,0,0,.28)}
-.setting{display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center;margin:9px 0;direction:rtl}.setting label{text-align:right}.font-control{direction:ltr}
-.setting label{font-size:12px;color:var(--tg-theme-text-color)}
-.setting output{font-size:11px;color:var(--tg-theme-hint-color);font-variant-numeric:tabular-nums}
-.font-control{display:flex;align-items:center;gap:10px}.font-control button{min-width:36px;padding:7px 10px;font-size:17px}.font-control output{min-width:48px;text-align:center}
-.settings-head{font-size:13px;font-weight:700;margin-bottom:8px}.settings-actions{display:flex;gap:8px;margin-top:12px}.settings-actions button{flex:1}
-@media(max-width:310px){.grid{grid-template-columns:1fr}.price{font-size:16px}}
-</style></head><body dir="rtl">
-<div class="top"><div class="brand"><div class="logo">📈</div><div><h3>بازارهای مالی</h3><div class="subtitle">قیمت لحظه‌ای از TGJU</div></div></div><div class="stamp" id="updated">--:--</div></div>
-<div class="grid" id="rows"></div>
-<div id="settings"><div class="settings-head">⚙️ تنظیم اندازه نوشته‌ها</div>
-<div class="setting"><label>نام شاخص‌ها</label><div class="font-control"><button type="button" data-step="-1" data-font="name">−</button><output id="v-name"></output><button type="button" data-step="1" data-font="name">+</button></div></div>
-<div class="setting"><label>قیمت‌ها</label><div class="font-control"><button type="button" data-step="-1" data-font="price">−</button><output id="v-price"></output><button type="button" data-step="1" data-font="price">+</button></div></div>
-<div class="setting"><label>درصد تغییرات</label><div class="font-control"><button type="button" data-step="-1" data-font="change">−</button><output id="v-change"></output><button type="button" data-step="1" data-font="change">+</button></div></div>
-<div class="setting"><label>زمان</label><div class="font-control"><button type="button" data-step="-1" data-font="time">−</button><output id="v-time"></output><button type="button" data-step="1" data-font="time">+</button></div></div>
-<div class="setting"><label>عنوان داشبورد</label><div class="font-control"><button type="button" data-step="-1" data-font="title">−</button><output id="v-title"></output><button type="button" data-step="1" data-font="title">+</button></div></div>
-<div class="settings-actions"><button id="saveFonts" type="button">ذخیره تنظیمات</button><button id="reset" type="button">پیش‌فرض</button></div>
-</div>
-<div class="footer"><div style="display:flex;justify-content:center;align-items:center;gap:8px;width:100%"><button id="settingsBtn" type="button">⚙️ تنظیمات</button><button id="refresh">↻ بروزرسانی</button></div><span class="note" id="status">آخرین داده دریافتی</span></div>
-<script>
-(function(){
-const W=window.TelegramWidget, rows=document.getElementById('rows'), updated=document.getElementById('updated'), status=document.getElementById('status'), button=document.getElementById('refresh'), panel=document.getElementById('settings');
-const defaults={name:20,price:20,change:20,time:20,title:20};
-let draftFonts={...defaults},isSaving=false;
-function applyFonts(fonts){Object.keys(defaults).forEach(function(key){const value=Number((fonts||{})[key])||defaults[key];draftFonts[key]=value;document.documentElement.style.setProperty('--font-'+key,value+'px');document.getElementById('v-'+key).textContent=value+' px';});}
-function setFont(key,value){draftFonts[key]=value;document.documentElement.style.setProperty('--font-'+key,value+'px');document.getElementById('v-'+key).textContent=value+' px';status.textContent='تغییرات ذخیره‌نشده است';}
-function render(){
- let data={}; try{data=JSON.parse(W.chatData||'{}')}catch(e){}
- rows.textContent='';
- (data.rows||[]).forEach(function(item){
-  const card=document.createElement('div');card.className='card';
-  const top=document.createElement('div');top.className='card-top';
-  const name=document.createElement('div');name.className='name';name.textContent=item.name;
-  const tone=String(item.change||'').includes('🟢')?'positive':String(item.change||'').includes('🔴')?'negative':'neutral';
-  const price=document.createElement('div');price.className='price '+tone;price.textContent=item.price+(item.unit?' '+item.unit:'');top.append(name,price);
-  const bottom=document.createElement('div');bottom.className='bottom';
-  const change=document.createElement('span');change.className='change '+tone;change.textContent=item.change||'';
-  const time=document.createElement('span');time.className='time '+tone;time.textContent=item.time||'';
-  bottom.append(change,time);card.append(top,bottom);rows.appendChild(card);
- });
- updated.textContent=data.updated?'به‌روز '+data.updated:'—';if(!isSaving)applyFonts(data.fonts||{});
-}
-// Attach the settings control before Telegram bridge initialization so it remains usable
-// even if a bridge event is unavailable in a particular Telegram client.
-document.getElementById('settingsBtn').addEventListener('click',function(){
- const isOpen=panel.style.display==='block';
- panel.style.display=isOpen?'none':'block';
- if(!isOpen) panel.scrollTop=0;
-});
-try{if(W && typeof W.onEvent==='function') W.onEvent('chatDataChanged',render);}catch(e){}
-render();
-const limits={name:[10,28],price:[12,28],change:[9,28],time:[8,28],title:[12,28]};
-document.querySelectorAll('[data-step][data-font]').forEach(function(control){control.addEventListener('click',function(){const key=control.dataset.font;const current=draftFonts[key]||defaults[key];const value=Math.max(limits[key][0],Math.min(limits[key][1],current+Number(control.dataset.step)));if(value!==current)setFont(key,value);});});
-document.getElementById('reset').addEventListener('click',function(){Object.keys(defaults).forEach(function(key){setFont(key,defaults[key]);});});
-document.getElementById('saveFonts').addEventListener('click',async function(){const saveButton=this;saveButton.disabled=true;isSaving=true;status.textContent='در حال ذخیره تنظیمات…';try{await W.request('fonts:'+JSON.stringify(draftFonts));panel.style.display='none';status.textContent='تنظیمات با موفقیت ذخیره شد';}catch(e){status.textContent='ذخیره کامل نشد؛ دوباره تلاش کنید';panel.style.display='block';}finally{isSaving=false;saveButton.disabled=false;}});
-button.addEventListener('click',async function(){
- button.disabled=true;status.textContent='در حال دریافت قیمت‌ها…';
- try{const answer=await W.request('refresh');status.textContent=answer.result||'درخواست ارسال شد'}
- catch(e){status.textContent='خطا در دریافت؛ دوباره تلاش کنید'}
- finally{button.disabled=false}
-});
-})();
-</script></body></html>"""
 
 def hide_reply_keyboard(chat_id):
     # Telegram removes a persistent reply keyboard after receiving this service message.
@@ -308,60 +221,6 @@ def handle_price_callback(callback):
         if "message is not modified" not in str(error).lower():
             raise
 
-def handle_widget_query(query):
-    query_id = query.get("id")
-    chat = query.get("chat") or {}
-    message_id = query.get("message_id")
-    chat_id = chat.get("id")
-    if not chat_id or not message_id:
-        telegram("answerWidgetQuery", {"widget_query_id": query_id, "data": "درخواست نامعتبر است"})
-        return
-    request_data = str(query.get("data", ""))
-    if request_data.startswith("fonts:"):
-        try:
-            values = json.loads(request_data[len("fonts:"):])
-            limits = {"name": (10, 28), "price": (12, 28), "change": (9, 28), "time": (8, 28), "title": (12, 28)}
-            if not isinstance(values, dict) or set(values) != set(limits):
-                raise ValueError("invalid font settings")
-            for key, (low, high) in limits.items():
-                value = int(values[key])
-                if value < low or value > high:
-                    raise ValueError("font out of range")
-            settings_for(chat_id)["fonts"] = {key: int(values[key]) for key in limits}
-        except (ValueError, TypeError, json.JSONDecodeError):
-            telegram("answerWidgetQuery", {"widget_query_id": query_id, "data": "تنظیم اندازه فونت نامعتبر است"})
-            return
-    elif request_data.startswith("font:"):
-        parts = request_data.split(":")
-        limits = {"name": (10, 28), "price": (12, 28), "change": (9, 28), "time": (8, 28), "title": (12, 28)}
-        if len(parts) == 3 and parts[1] in limits:
-            try:
-                value = int(parts[2])
-                low, high = limits[parts[1]]
-                if low <= value <= high:
-                    settings_for(chat_id)["fonts"][parts[1]] = value
-                else:
-                    raise ValueError("font out of range")
-            except ValueError:
-                telegram("answerWidgetQuery", {"widget_query_id": query_id, "data": "اندازه فونت نامعتبر است"})
-                return
-        else:
-            telegram("answerWidgetQuery", {"widget_query_id": query_id, "data": "تنظیم نامعتبر است"})
-            return
-    elif request_data != "refresh":
-        telegram("answerWidgetQuery", {"widget_query_id": query_id, "data": "درخواست نامعتبر است"})
-        return
-    try:
-        state = fetch_widget_data(chat_id)
-        telegram("editMessageWidgetData", {
-            "chat_id": chat_id,
-            "message_id": message_id,
-            "chat_data": state,
-        })
-        telegram("answerWidgetQuery", {"widget_query_id": query_id, "data": "قیمت‌ها به‌روز شدند"})
-    except Exception:
-        telegram("answerWidgetQuery", {"widget_query_id": query_id, "data": "دریافت قیمت‌ها ناموفق بود؛ دوباره تلاش کنید"})
-
 def reply(chat_id, text, markup=None):
     payload = {"chat_id": chat_id, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True}
     if markup:
@@ -398,31 +257,13 @@ class handler(BaseHTTPRequestHandler):
         try:
             message = update.get("message") or update.get("edited_message")
             callback = update.get("callback_query")
-            widget_query = update.get("widget_query")
-            if widget_query:
-                handle_widget_query(widget_query)
-            elif callback:
+            if callback:
                 handle_price_callback(callback)
             elif message:
                 chat_id = message.get("chat", {}).get("id")
                 command = str(message.get("text", "")).strip().lower()
                 command_name = command.split()[0].split("@")[0] if command else ""
-                if command_name in ("/app", "/miniapp"):
-                    try:
-                        telegram("sendMessage", {
-                            "chat_id": chat_id,
-                            "text": "برای مشاهده داشبورد تعاملی قیمت‌ها، دکمه زیر را بزنید:",
-                            "reply_markup": {
-                                "inline_keyboard": [[{
-                                    "text": "📊 باز کردن داشبورد",
-                                    "web_app": {"url": "https://tgju-telegram-bot-aflh.onrender.com/app"}
-                                }]]
-                            }
-                        })
-                    except Exception as error:
-                        self.log_error("Mini App button send failed: %s", error)
-                        reply(chat_id, "⚠️ ارسال دکمه مینی‌اپ ناموفق بود.")
-                elif command_name in ("/start", "/price", "/prices", "/widget", "/settings") or command in ("تنظیمات", "داشبورد", "قیمت", "قیمت‌ها", "قیمت ها", "بروزرسانی"):
+                if command_name in ("/start", "/price", "/prices", "/widget", "/settings") or command in ("تنظیمات", "داشبورد", "قیمت", "قیمت‌ها", "قیمت ها", "بروزرسانی"):
                     try:
                         send_price_dashboard(chat_id)
                     except Exception as error:
@@ -435,36 +276,6 @@ class handler(BaseHTTPRequestHandler):
             self.log_error("Telegram update processing failed: %s", error)
 
     def do_GET(self):
-        path = urllib.parse.urlparse(self.path).path
-        if path == "/app":
-            try:
-                app_path = os.path.join(os.path.dirname(__file__), "..", "miniapp.html")
-                with open(app_path, "rb") as app_file:
-                    body = app_file.read()
-                self.send_response(200)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Cache-Control", "no-store")
-                self.end_headers()
-                self.wfile.write(body)
-            except Exception as error:
-                self.log_error("Mini App page failed: %s", error)
-                self.send_error(500, "Mini App page unavailable")
-            return
-        if path == "/api/prices":
-            try:
-                body = fetch_widget_data("miniapp").encode("utf-8")
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json; charset=utf-8")
-                self.send_header("Cache-Control", "no-store")
-                self.end_headers()
-                self.wfile.write(body)
-            except Exception as error:
-                self.log_error("Mini App prices failed: %s", error)
-                self.send_response(502)
-                self.send_header("Content-Type", "application/json; charset=utf-8")
-                self.end_headers()
-                self.wfile.write(json.dumps({"error": "price data unavailable"}, ensure_ascii=False).encode("utf-8"))
-            return
         self.send_response(200)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
         self.end_headers()
