@@ -407,10 +407,30 @@ class handler(BaseHTTPRequestHandler):
                 chat_id = message.get("chat", {}).get("id")
                 command = str(message.get("text", "")).strip().lower()
                 command_name = command.split()[0].split("@")[0] if command else ""
-                if command_name in ("/start", "/price", "/prices", "/widget", "/settings") or command in ("تنظیمات", "داشبورد", "قیمت", "قیمت‌ها", "قیمت ها", "بروزرسانی"):
+                if command_name in ("/app", "/miniapp"):
+                    try:
+                        telegram("sendMessage", {
+                            "chat_id": chat_id,
+                            "text": "برای مشاهده داشبورد تعاملی قیمت‌ها، دکمه زیر را بزنید:",
+                            "reply_markup": {
+                                "inline_keyboard": [[{
+                                    "text": "📊 باز کردن داشبورد",
+                                    "web_app": {"url": "https://tgju-telegram-bot-aflh.onrender.com/app"}
+                                }]]
+                            }
+                        })
+                    except Exception as error:
+                        self.log_error("Mini App button send failed: %s", error)
+                        reply(chat_id, "⚠️ ارسال دکمه مینی‌اپ ناموفق بود.")
+                elif command_name in ("/start", "/price", "/prices", "/widget", "/settings") or command in ("تنظیمات", "داشبورد", "قیمت", "قیمت‌ها", "قیمت ها", "بروزرسانی"):
                     try:
                         send_price_dashboard(chat_id)
                     except Exception as error:
+                        self.log_error("Dashboard send failed: %s", error)
+                        detail = html.escape(str(error)[:900])
+                        reply(chat_id, "⚠️ خطای واقعی هنگام ارسال داشبورد:\\n<code>" + detail + "</code>")
+                else:
+                    reply(chat_id, "برای نمایش داشبورد، دستور /start را بفرستید.\n")        except Exception as error:
                         self.log_error("Dashboard send failed: %s", error)
                         detail = html.escape(str(error)[:900])
                         reply(chat_id, "⚠️ خطای واقعی هنگام ارسال داشبورد:\n<code>" + detail + "</code>")
@@ -420,6 +440,36 @@ class handler(BaseHTTPRequestHandler):
             self.log_error("Telegram update processing failed: %s", error)
 
     def do_GET(self):
+        path = urllib.parse.urlparse(self.path).path
+        if path == "/app":
+            try:
+                app_path = os.path.join(os.path.dirname(__file__), "..", "miniapp.html")
+                with open(app_path, "rb") as app_file:
+                    body = app_file.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+            except Exception as error:
+                self.log_error("Mini App page failed: %s", error)
+                self.send_error(500, "Mini App page unavailable")
+            return
+        if path == "/api/prices":
+            try:
+                body = fetch_widget_data("miniapp").encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+            except Exception as error:
+                self.log_error("Mini App prices failed: %s", error)
+                self.send_response(502)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "price data unavailable"}, ensure_ascii=False).encode("utf-8"))
+            return
         self.send_response(200)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
         self.end_headers()
