@@ -99,3 +99,18 @@ export async function getDashboardData() {
   if (!rows.length) throw new Error('داده‌ای از TGJU دریافت نشد.');
   return rows;
 }
+
+
+// Backward-compatible export for the previously deployed text refresh handler.
+export async function getDashboard() {
+  const rows = await getDashboardData();
+  const escapeHtml = value => String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+  return rows.map(row =>
+    '<b>' + escapeHtml(row.label) + ': ' + escapeHtml(row.price) + '</b> | ' +
+    '<i>' + escapeHtml(row.change) + ' | ⏱ ' + escapeHtml(row.time) + '</i>'
+  ).join('\n');
+}
