@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/telegram-serverless.yml'
       - 'tgcloud/handlers/message.js'
+      - 'tgcloud/handlers/callback_query.js'
       - 'tgcloud/lib/prices.js'
 
 permissions:
@@ -57,6 +58,7 @@ jobs:
           # Targeted pushes only; never use a full tgcloud push.
           retry_push lib/prices
           retry_push handlers/message
+          retry_push handlers/callback_query
 
           for attempt in 1 2 3 4 5; do
             echo "Webhook sync attempt $attempt/5..."
