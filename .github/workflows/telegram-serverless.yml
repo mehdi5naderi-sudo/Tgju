@@ -9,6 +9,7 @@ on:
       - '.github/workflows/telegram-serverless.yml'
       - 'tgcloud/handlers/message.js'
       - 'tgcloud/lib/prices.js'
+      - 'tgcloud/tasks/**'
 
 permissions:
   contents: read
