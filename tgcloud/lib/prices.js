@@ -70,14 +70,42 @@ function time(value) {
 }
 
 async function tsetmc(insCode) {
-  const response = await fetch('https://cdn.tsetmc.com/api/ClosingPrice/GetClosingPriceInfo/' +
-    insCode + '?_=' + Date.now(), { headers: { Accept: 'application/json, text/plain, */*' } });
-  if (!response.ok) throw new Error('TSETMC HTTP ' + response.status);
-  const payload = await response.json();
+  if (typeof AbortSignal === 'undefined' || typeof AbortSignal.timeout !== 'function') {
+    throw new Error('TSETMC: قابلیت timeout در محیط اجرا در دسترس نیست.');
+  }
+
+  let response;
+  try {
+    response = await fetch('https://cdn.tsetmc.com/api/ClosingPrice/GetClosingPriceInfo/' +
+      insCode + '?_=' + Date.now(), {
+        headers: { Accept: 'application/json, text/plain, */*' },
+        signal: AbortSignal.timeout(12000),
+      });
+  } catch (error) {
+    if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
+      throw new Error('TSETMC: درخواست پس از ۱۲ ثانیه timeout شد؛ سرور پاسخ نداد.');
+    }
+    throw new Error('TSETMC: خطای شبکه: ' + (error?.message ?? String(error)));
+  }
+
+  if (!response.ok) {
+    throw new Error('TSETMC: پاسخ HTTP ' + response.status + ' ' + (response.statusText ?? ''));
+  }
+
+  let payload;
+  try {
+    payload = await response.json();
+  } catch (error) {
+    throw new Error('TSETMC: پاسخ رسید اما JSON قابل‌خواندن نبود: ' + (error?.message ?? String(error)));
+  }
+
   const info = payload?.closingPriceInfo ?? payload ?? {};
   const p = number(info.pDrCotVal);
   const yesterday = number(info.priceYesterday);
-  if (p == null || p <= 0) throw new Error('Invalid TSETMC price');
+  if (p == null || p <= 0) {
+    throw new Error('TSETMC: قیمت معتبر در پاسخ نیست؛ فیلدهای دریافتی: ' +
+      Object.keys(info).slice(0, 15).join(', '));
+  }
   const pct = yesterday && yesterday > 0 ? (p - yesterday) / yesterday * 100 : 0;
   const raw = number(info.lastHEven);
   let stamp = '—';
