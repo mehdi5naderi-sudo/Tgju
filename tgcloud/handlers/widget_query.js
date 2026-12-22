@@ -14,17 +14,24 @@ export default async function (query) {
   try {
     const rows = await getDashboardData();
     const data = JSON.stringify(rows);
-    await api.editMessageWidgetData({
-      chat_id: query.chat.id,
-      message_id: query.message_id,
-      chat_data: data,
-    });
+    try {
+      await api.editMessageWidgetData({
+        chat_id: query.chat.id,
+        message_id: query.message_id,
+        chat_data: data,
+      });
+    } catch (error) {
+      // Unchanged data is still a successful refresh.
+      if (!String(error?.description ?? error?.message ?? error).includes('message is not modified')) {
+        throw error;
+      }
+    }
     await api.answerWidgetQuery({
       widget_query_id: query.id,
       data,
     });
   } catch (error) {
-    const message = String(error?.message ?? error).slice(0, 180);
+    const message = String(error?.description ?? error?.message ?? error).slice(0, 180);
     await api.answerWidgetQuery({
       widget_query_id: query.id,
       data: JSON.stringify({ error: message }),
