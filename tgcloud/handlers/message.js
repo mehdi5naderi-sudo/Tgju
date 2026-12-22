@@ -1,5 +1,5 @@
 // Telegram handler with a direct TSETMC diagnostic command.
-import { api, fetch } from 'sdk';
+import { api, tasks } from 'sdk';
 import { getDashboard } from '../lib/prices.js';
 
 function errorText(error) {
@@ -56,18 +56,13 @@ export default async function (message) {
   }
 
   if (command === '/tsetmc-test') {
-    await api.sendMessage({
-      chat_id,
-      text: '🧪 آزمایش محدودشده شروع شد؛ برای هر صندوق حداکثر ۸ ثانیه فرصت پاسخ در نظر گرفته شده است.',
-    });
-    const tests = [
-      ['25559236668122210', 'کهربا'],
-      ['34144395039913458', 'عیار'],
-    ];
-    await Promise.all(tests.map(async ([insCode, label]) => {
-      const result = await testTsetmc(insCode, label);
-      await api.sendMessage({ chat_id, text: result });
-    }));
+    try {
+      await tasks.enqueue('tsetmcTest', { chatId: chat_id, insCode: '25559236668122210', label: 'کهربا' });
+      await tasks.enqueue('tsetmcTest', { chatId: chat_id, insCode: '34144395039913458', label: 'عیار' });
+      await api.sendMessage({ chat_id, text: 'آزمایش هر دو صندوق در صف کارهای پس‌زمینه قرار گرفت. نتیجه‌ها جداگانه ارسال می‌شوند.' });
+    } catch (error) {
+      await api.sendMessage({ chat_id, text: 'ثبت آزمایش پس‌زمینه ناموفق بود: ' + errorText(error) });
+    }
     return;
   }
 
