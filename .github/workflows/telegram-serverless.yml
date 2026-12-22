@@ -78,4 +78,4 @@ jobs:
             sleep 5
           done
         env:
-          TGCLOUD_TOKEN: \${{ secrets.TGCLOUD_TOKEN }}
+          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
