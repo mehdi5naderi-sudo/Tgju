@@ -23,10 +23,16 @@ export default async function (query) {
       disable_web_page_preview: true,
     });
   } catch (error) {
+    const errorText = String(error?.message ?? error);
+
+    // Telegram returns this when the fetched prices and keyboard are unchanged.
+    // That means the refresh succeeded; there is simply nothing to edit.
+    if (errorText.includes('message is not modified')) return;
+
     await api.editMessageText({
       chat_id,
       message_id,
-      text: '❌ دریافت قیمت‌ها ناموفق بود: ' + String(error?.message ?? error).slice(0, 500),
+      text: '❌ دریافت قیمت‌ها ناموفق بود: ' + errorText.slice(0, 500),
       reply_markup: refreshKeyboard,
     });
   }
