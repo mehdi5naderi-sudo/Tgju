@@ -9,7 +9,9 @@ on:
       - '.github/workflows/telegram-serverless.yml'
       - 'tgcloud/handlers/message.js'
       - 'tgcloud/handlers/callback_query.js'
+      - 'tgcloud/handlers/widget_query.js'
       - 'tgcloud/lib/prices.js'
+      - 'tgcloud/lib/widget.js'
 
 permissions:
   contents: read
@@ -55,9 +57,11 @@ jobs:
             done
           }
 
-          # Targeted pushes only; never use a full tgcloud push.
+          # Deploy the shared price logic, widget HTML and both update handlers.
           retry_push lib/prices
+          retry_push lib/widget
           retry_push handlers/message
+          retry_push handlers/widget_query
           retry_push handlers/callback_query
 
           for attempt in 1 2 3 4 5; do
@@ -74,4 +78,4 @@ jobs:
             sleep 5
           done
         env:
-          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
+          TGCLOUD_TOKEN: \${{ secrets.TGCLOUD_TOKEN }}
