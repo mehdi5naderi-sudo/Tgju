@@ -1,3 +1,4 @@
+// The Telegram webhook is synchronized by the deployment workflow.
 import { api } from 'sdk';
 import { getDashboard } from '../lib/prices.js';
 
