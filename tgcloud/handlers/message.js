@@ -10,8 +10,12 @@ async function testTsetmc(insCode, label) {
   const url = 'https://cdn.tsetmc.com/api/ClosingPrice/GetClosingPriceInfo/' + insCode;
   const started = Date.now();
   try {
+    if (typeof AbortSignal === 'undefined' || typeof AbortSignal.timeout !== 'function') {
+      return label + ': این محیط قابلیت AbortSignal.timeout را ندارد؛ درخواست برای جلوگیری از توقف نامحدود اجرا نشد.';
+    }
     const response = await fetch(url, {
       headers: { Accept: 'application/json, text/plain, */*' },
+      signal: AbortSignal.timeout(8000),
     });
     const body = await response.text();
     const elapsed = Date.now() - started;
@@ -31,13 +35,13 @@ async function testTsetmc(insCode, label) {
     }
     return label + ': موفق؛ قیمت خام ' + price + ' ریال، زمان پاسخ ' + elapsed + ' ms';
   } catch (error) {
-    return label + ': خطای شبکه: ' + errorText(error);
+    return label + ': خطای شبکه/مهلت: ' + errorText(error) + ' (' + (Date.now() - started) + ' ms)';
   }
 }
 
 export default async function (message) {
   const incoming = String(message.text ?? '').trim().toLowerCase();
-  const command = incoming.split(/\s+/)[0].split('@')[0];
+  const command = incoming.split(/\\s+/)[0].split('@')[0];
   if (!['/start', '/price', '/prices', '/tsetmc-test'].includes(command)) return;
 
   const chat_id = message.chat.id;
@@ -54,16 +58,16 @@ export default async function (message) {
   if (command === '/tsetmc-test') {
     await api.sendMessage({
       chat_id,
-      text: '🧪 آزمایش مستقیم از محیط Telegram Serverless شروع شد. هر دو صندوق هم‌زمان بررسی می‌شوند...',
+      text: '🧪 آزمایش محدودشده شروع شد؛ برای هر صندوق حداکثر ۸ ثانیه فرصت پاسخ در نظر گرفته شده است.',
     });
-    const results = await Promise.all([
-      testTsetmc('25559236668122210', 'کهربا'),
-      testTsetmc('34144395039913458', 'عیار'),
-    ]);
-    await api.sendMessage({
-      chat_id,
-      text: 'نتیجه آزمایش مستقیم TSETMC در محیط تلگرام:\n\n' + results.join('\n'),
-    });
+    const tests = [
+      ['25559236668122210', 'کهربا'],
+      ['34144395039913458', 'عیار'],
+    ];
+    await Promise.all(tests.map(async ([insCode, label]) => {
+      const result = await testTsetmc(insCode, label);
+      await api.sendMessage({ chat_id, text: result });
+    }));
     return;
   }
 
@@ -87,7 +91,7 @@ export default async function (message) {
     try {
       await api.sendMessage({
         chat_id,
-        text: '❌ عملیات در این مرحله متوقف شد.\nعلت: ' + detail,
+        text: '❌ عملیات در این مرحله متوقف شد.\\nعلت: ' + detail,
       });
     } catch (sendError) {
       console.log('Could not send diagnostic to Telegram:', errorText(sendError));
