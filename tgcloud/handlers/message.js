@@ -7,6 +7,12 @@ export default async function (message) {
   const command = text.split(/\s+/)[0].split('@')[0];
   if (!['/start', '/price', '/prices'].includes(command)) return;
 
+  // Send an immediate acknowledgement so webhook/handler execution is visible.
+  await api.sendMessage({
+    chat_id: message.chat.id,
+    text: '✅ ربات فعال است و پیام شما را دریافت کرد. در حال دریافت قیمت‌ها...',
+  });
+
   try {
     const dashboard = await getDashboard();
     await api.sendMessage({
@@ -18,7 +24,7 @@ export default async function (message) {
     console.log('Dashboard error:', error?.message ?? String(error));
     await api.sendMessage({
       chat_id: message.chat.id,
-      text: '⚠️ دریافت قیمت‌ها در حال حاضر با خطا مواجه شد. کمی بعد دوباره تلاش کنید.',
+      text: '⚠️ ربات فعال است، اما دریافت قیمت‌ها با خطا مواجه شد. کمی بعد دوباره تلاش کنید.',
     });
   }
 }
