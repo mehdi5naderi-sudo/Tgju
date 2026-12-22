@@ -1,0 +1,33 @@
+// Inline refresh button handler.
+import { api } from 'sdk';
+import { getDashboard } from '../lib/prices.js';
+
+const refreshKeyboard = {
+  inline_keyboard: [[{ text: '🔄 بروزرسانی', callback_data: 'refresh_prices' }]],
+};
+
+export default async function (query) {
+  if (query.data !== 'refresh_prices' || !query.message) return;
+
+  await api.answerCallbackQuery({ callback_query_id: query.id, text: 'در حال بروزرسانی...' });
+
+  const chat_id = query.message.chat.id;
+  const message_id = query.message.message_id;
+  try {
+    const dashboard = await getDashboard();
+    await api.editMessageText({
+      chat_id,
+      message_id,
+      text: dashboard,
+      reply_markup: refreshKeyboard,
+      disable_web_page_preview: true,
+    });
+  } catch (error) {
+    await api.editMessageText({
+      chat_id,
+      message_id,
+      text: '❌ دریافت قیمت‌ها ناموفق بود: ' + String(error?.message ?? error).slice(0, 500),
+      reply_markup: refreshKeyboard,
+    });
+  }
+}
