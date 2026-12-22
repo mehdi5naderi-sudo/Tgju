@@ -91,19 +91,34 @@ async function tsetmc(insCode) {
   return { p: String(p), dp: String(pct), dt: pct > 0 ? 'high' : pct < 0 ? 'low' : '', t: stamp };
 }
 
-export async function getDashboard() {
-  const response = await fetch('https://call1.tgju.org/ajax.json?_=' + Date.now(), {
-    headers: { Accept: 'application/json', 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
-  });
-  if (!response.ok) throw new Error('TGJU HTTP ' + response.status);
-  const data = await response.json();
-  const current = data?.current ?? {};
-  const fundResults = await Promise.allSettled([
-    tsetmc('25559236668122210'),
-    tsetmc('34144395039913458'),
-  ]);
-  if (fundResults[0].status === 'fulfilled') current.ime_fund_kahroba_tsetmc = fundResults[0].value;
-  if (fundResults[1].status === 'fulfilled') current.ime_fund_ayar_tsetmc = fundResults[1].value;
+export async function getDashboard(onProgress = async () => {}) {
+  let response;
+  try {
+    await onProgress('مرحله ۱ از ۵: اتصال به منبع TGJU...');
+    response = await fetch('https://call1.tgju.org/ajax.json?_=' + Date.now(), {
+      headers: { Accept: 'application/json', 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+    });
+  } catch (error) {
+    throw new Error('TGJU: خطا در اتصال یا دریافت پاسخ: ' + (error?.message ?? String(error)));
+  }
+  if (!response.ok) throw new Error('TGJU: پاسخ HTTP ' + response.status);
+  let data;
+  try { data = await response.json(); }
+  catch (error) { throw new Error('TGJU: پاسخ دریافت شد اما JSON معتبر نبود: ' + (error?.message ?? String(error))); }
+  const current = data?.current;
+  if (!current || typeof current !== 'object') throw new Error('TGJU: پاسخ معتبر است اما بخش current در آن پیدا نشد.');
+  await onProgress('مرحله ۲ از ۵: پاسخ TGJU دریافت شد. در حال بررسی قیمت‌ها...');
+
+  await onProgress('مرحله ۳ از ۵: دریافت اطلاعات صندوق کهربا از TSETMC...');
+  const kahroba = await Promise.allSettled([tsetmc('25559236668122210')]);
+  if (kahroba[0].status === 'fulfilled') current.ime_fund_kahroba_tsetmc = kahroba[0].value;
+  else await onProgress('⚠️ خطای کهربا در TSETMC: ' + (kahroba[0].reason?.message ?? String(kahroba[0].reason)));
+
+  await onProgress('مرحله ۴ از ۵: دریافت اطلاعات صندوق عیار از TSETMC...');
+  const ayar = await Promise.allSettled([tsetmc('34144395039913458')]);
+  if (ayar[0].status === 'fulfilled') current.ime_fund_ayar_tsetmc = ayar[0].value;
+  else await onProgress('⚠️ خطای عیار در TSETMC: ' + (ayar[0].reason?.message ?? String(ayar[0].reason)));
+  await onProgress('مرحله ۵ از ۵: آماده‌سازی داشبورد...');
 
   const lines = ['📊 داشبورد قیمت‌ها', ''];
   let count = 0;
