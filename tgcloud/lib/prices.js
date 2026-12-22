@@ -83,13 +83,17 @@ export async function getDashboard() {
 
   const lines = [];
   let count = 0;
+  const html = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');
   for (const [slug, label, unit] of ITEMS) {
     try {
       const item = current[slug];
       if (!item || (item.p == null && !item.p_irr)) continue;
-      const safe = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');
-      const parts = ['<b>' + safe(label) + ':</b> <b>' + safe(price(item, slug, unit)) + '</b>', safe(change(item))];
-      if (item.t) parts.push('⏱ ' + safe(time(item.t)));
+      const parts = [
+        '<b>' + html(label) + ':</b>',
+        '<b>' + html(price(item, slug, unit)) + '</b>',
+        '<i>' + html(change(item)) + '</i>',
+      ];
+      if (item.t) parts.push('<i>⏱ ' + html(time(item.t)) + '</i>');
       lines.push(parts.join(' | '));
       count++;
     } catch (error) {
