@@ -30,7 +30,7 @@ function price(item, slug, unit) {
   const decimals = slug === 'ons' || slug === 'oil_brent' ? 2 : 0;
   const fixed = value.toFixed(decimals);
   const [whole, fraction] = fixed.split('.');
-  const grouped = whole.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   return digits(fraction == null ? grouped : grouped + '.' + fraction);
 }
 
@@ -42,7 +42,7 @@ function tehranClock() {
 
 function isFresh(raw) {
   const match = String(raw ?? '').replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
-    .match(/(?:^|\\s)(\\d{1,2}):(\\d{2})(?::(\\d{2}))?(?:\\s|$)/);
+    .match(/(?:^|\s)(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s|$)/);
   if (!match) return false;
   const now = tehranClock().split(':').map(Number);
   const updated = [Number(match[1]), Number(match[2]), Number(match[3] || 0)];
@@ -62,10 +62,10 @@ function change(item) {
 }
 
 function time(value) {
-  return digits(String(value ?? '—').trim().replace(/(\\d{1,2}:\\d{2}):\\d{2}/, '$1'));
+  return digits(String(value ?? '—').trim().replace(/(\d{1,2}:\d{2}):\d{2}/, '$1'));
 }
 
-export async function getDashboard() {
+export async function getDashboardData() {
   let response;
   try {
     response = await fetch('https://call1.tgju.org/ajax.json?_=' + Date.now(), {
@@ -81,26 +81,21 @@ export async function getDashboard() {
   const current = data?.current;
   if (!current || typeof current !== 'object') throw new Error('داده‌های TGJU قابل خواندن نیست.');
 
-  const lines = [];
-  let count = 0;
-  const html = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const rows = [];
   for (const [slug, label, unit] of ITEMS) {
     try {
       const item = current[slug];
       if (!item || (item.p == null && !item.p_irr)) continue;
-      const parts = [
-        '<b>' + html(label) + ':</b>',
-        '<b>' + html(price(item, slug, unit)) + '</b>',
-        '<i>' + html(change(item)) + '</i>',
-      ];
-      if (item.t) parts.push('<i>⏱ ' + html(time(item.t)) + '</i>');
-      lines.push('│ ' + parts.join(' | ') + ' │');
-      count++;
+      rows.push({
+        label,
+        price: price(item, slug, unit),
+        change: change(item),
+        time: item.t ? time(item.t) : '—',
+      });
     } catch (error) {
       throw new Error('خطا در پردازش ' + label + ': ' + (error?.message ?? String(error)));
     }
   }
-  if (!count) throw new Error('داده‌ای از TGJU دریافت نشد.');
-  const border = '────────────────────────────────────────────────────────';
-  return '╭' + border + '╮\\n' + lines.join('\\n') + '\\n╰' + border + '╯';
+  if (!rows.length) throw new Error('داده‌ای از TGJU دریافت نشد.');
+  return rows;
 }
