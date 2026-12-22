@@ -1,35 +1,40 @@
-// Inline refresh button handler.
+// Keep refresh support for older text dashboards already in the chat.
 import { api } from 'sdk';
-import { getDashboard } from '../lib/prices.js';
+import { getDashboardData } from '../lib/prices.js';
 
 const refreshKeyboard = {
   inline_keyboard: [[{ text: '🔄 بروزرسانی', callback_data: 'refresh_prices' }]],
 };
 
+const escapeHtml = value => String(value)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
+
 export default async function (query) {
   if (query.data !== 'refresh_prices' || !query.message) return;
-
   await api.answerCallbackQuery({ callback_query_id: query.id, text: 'در حال بروزرسانی...' });
 
   const chat_id = query.message.chat.id;
   const message_id = query.message.message_id;
   try {
-    const dashboard = await getDashboard();
+    const rows = await getDashboardData();
+    const text = rows.map(row =>
+      '<b>' + escapeHtml(row.label) + ': ' + escapeHtml(row.price) + '</b> | ' +
+      '<i>' + escapeHtml(row.change) + ' | ⏱ ' + escapeHtml(row.time) + '</i>'
+    ).join('\n');
     await api.editMessageText({
       chat_id,
       message_id,
-      text: dashboard,
+      text,
       parse_mode: 'HTML',
       reply_markup: refreshKeyboard,
       disable_web_page_preview: true,
     });
   } catch (error) {
-    const errorText = String(error?.message ?? error);
-
-    // Telegram returns this when the fetched prices and keyboard are unchanged.
-    // That means the refresh succeeded; there is simply nothing to edit.
+    const errorText = String(error?.description ?? error?.message ?? error);
     if (errorText.includes('message is not modified')) return;
-
     await api.editMessageText({
       chat_id,
       message_id,
