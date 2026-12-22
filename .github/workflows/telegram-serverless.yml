@@ -2,6 +2,11 @@ name: Telegram Serverless deploy
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'tgcloud/handlers/message.js'
 
 permissions:
   contents: read
