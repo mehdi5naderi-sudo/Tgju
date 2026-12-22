@@ -30,10 +30,11 @@ jobs:
       - name: Initialize project
         run: tgcloud init
 
-      - name: Sync deployed revision and deploy price modules
+      - name: Sync deployed revision, deploy price modules, and sync webhook
         run: |
           tgcloud fetch
           tgcloud push lib/prices
           tgcloud push handlers/message
+          tgcloud webhook sync
         env:
           TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
