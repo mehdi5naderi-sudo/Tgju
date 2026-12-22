@@ -58,6 +58,7 @@ jobs:
           # Targeted pushes only; never use a full tgcloud push.
           retry_push lib/prices
           retry_push handlers/message
+          retry_push tasks/tsetmcTest
 
           for attempt in 1 2 3 4 5; do
             echo "Webhook sync attempt $attempt/5..."
