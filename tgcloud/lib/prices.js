@@ -1,4 +1,4 @@
-// Price sources: TGJU for public market data, TSETMC for Kahroba and Ayar funds.
+// All dashboard prices are sourced exclusively from TGJU.
 import { fetch } from 'sdk';
 
 const ITEMS = [
@@ -6,8 +6,6 @@ const ITEMS = [
   ['price_dollar_rl', 'دلار', 'local'],
   ['geram18', 'گرم ۱۸', 'local'],
   ['sekee', 'امامی', 'local'],
-  ['ime_fund_kahroba_tsetmc', 'کهربا', 'local'],
-  ['ime_fund_ayar_tsetmc', 'عیار', 'local'],
   ['ons', 'انس', 'usd'],
   ['oil_brent', 'نفت برنت', 'usd'],
   ['crypto-bitcoin', 'بیت‌کوین', 'usd'],
@@ -69,57 +67,10 @@ function time(value) {
   return digits(String(value ?? '—').trim().replace(/(\d{1,2}:\d{2}):\d{2}/, '$1'));
 }
 
-async function tsetmc(insCode) {
-  const url = 'https://cdn.tsetmc.com/api/ClosingPrice/GetClosingPriceInfo/' +
-    insCode + '?_=' + Date.now();
-
-  let response;
-  try {
-    // Telegram Serverless has no runtime timers/AbortSignal.timeout;
-    // use its SDK fetch directly and report network errors precisely.
-    response = await fetch(url, {
-      headers: { Accept: 'application/json, text/plain, */*' },
-    });
-  } catch (error) {
-    throw new Error('TSETMC: خطای اتصال/شبکه: ' + (error?.message ?? String(error)));
-  }
-
-  if (!response.ok) {
-    throw new Error('TSETMC: پاسخ HTTP ' + response.status + ' ' + (response.statusText ?? ''));
-  }
-
-  let payload;
-  try {
-    payload = await response.json();
-  } catch (error) {
-    throw new Error('TSETMC: پاسخ HTTP دریافت شد اما JSON معتبر نبود: ' +
-      (error?.message ?? String(error)));
-  }
-
-  const info = payload?.closingPriceInfo ?? payload ?? {};
-  const p = number(info.pDrCotVal);
-  const yesterday = number(info.priceYesterday);
-  if (p == null || p <= 0) {
-    throw new Error('TSETMC: قیمت معتبر در پاسخ نیست؛ فیلدهای دریافتی: ' +
-      Object.keys(info).slice(0, 15).join(', '));
-  }
-  const pct = yesterday && yesterday > 0 ? (p - yesterday) / yesterday * 100 : 0;
-  const raw = number(info.lastHEven);
-  let stamp = '—';
-  if (raw != null && raw >= 0) {
-    const seconds = Math.trunc(raw);
-    const h = Math.floor(seconds / 10000);
-    const m = Math.floor(seconds / 100) % 100;
-    const s = seconds % 100;
-    if (h < 24 && m < 60 && s < 60) stamp = [h, m, s].map(x => String(x).padStart(2, '0')).join(':');
-  }
-  return { p: String(p), dp: String(pct), dt: pct > 0 ? 'high' : pct < 0 ? 'low' : '', t: stamp };
-}
-
 export async function getDashboard(onProgress = async () => {}) {
   let response;
   try {
-    await onProgress('مرحله ۱ از ۵: اتصال به منبع TGJU...');
+    await onProgress('مرحله ۱ از ۲: اتصال به منبع TGJU...');
     response = await fetch('https://call1.tgju.org/ajax.json?_=' + Date.now(), {
       headers: { Accept: 'application/json', 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
     });
@@ -132,18 +83,7 @@ export async function getDashboard(onProgress = async () => {}) {
   catch (error) { throw new Error('TGJU: پاسخ دریافت شد اما JSON معتبر نبود: ' + (error?.message ?? String(error))); }
   const current = data?.current;
   if (!current || typeof current !== 'object') throw new Error('TGJU: پاسخ معتبر است اما بخش current در آن پیدا نشد.');
-  await onProgress('مرحله ۲ از ۵: پاسخ TGJU دریافت شد. در حال بررسی قیمت‌ها...');
-
-  await onProgress('مرحله ۳ از ۵: دریافت اطلاعات صندوق کهربا از TSETMC...');
-  const kahroba = await Promise.allSettled([tsetmc('25559236668122210')]);
-  if (kahroba[0].status === 'fulfilled') current.ime_fund_kahroba_tsetmc = kahroba[0].value;
-  else await onProgress('⚠️ خطای کهربا در TSETMC: ' + (kahroba[0].reason?.message ?? String(kahroba[0].reason)));
-
-  await onProgress('مرحله ۴ از ۵: دریافت اطلاعات صندوق عیار از TSETMC...');
-  const ayar = await Promise.allSettled([tsetmc('34144395039913458')]);
-  if (ayar[0].status === 'fulfilled') current.ime_fund_ayar_tsetmc = ayar[0].value;
-  else await onProgress('⚠️ خطای عیار در TSETMC: ' + (ayar[0].reason?.message ?? String(ayar[0].reason)));
-  await onProgress('مرحله ۵ از ۵: آماده‌سازی داشبورد...');
+  await onProgress('مرحله ۲ از ۲: آماده‌سازی داشبورد از داده‌های TGJU...');
 
   const lines = ['📊 داشبورد قیمت‌ها', ''];
   let count = 0;
