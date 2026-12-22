@@ -30,7 +30,7 @@ function price(item, slug, unit) {
   const decimals = slug === 'ons' || slug === 'oil_brent' ? 2 : 0;
   const fixed = value.toFixed(decimals);
   const [whole, fraction] = fixed.split('.');
-  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const grouped = whole.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',');
   return digits(fraction == null ? grouped : grouped + '.' + fraction);
 }
 
@@ -42,7 +42,7 @@ function tehranClock() {
 
 function isFresh(raw) {
   const match = String(raw ?? '').replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
-    .match(/(?:^|\s)(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s|$)/);
+    .match(/(?:^|\\s)(\\d{1,2}):(\\d{2})(?::(\\d{2}))?(?:\\s|$)/);
   if (!match) return false;
   const now = tehranClock().split(':').map(Number);
   const updated = [Number(match[1]), Number(match[2]), Number(match[3] || 0)];
@@ -62,7 +62,7 @@ function change(item) {
 }
 
 function time(value) {
-  return digits(String(value ?? '—').trim().replace(/(\d{1,2}:\d{2}):\d{2}/, '$1'));
+  return digits(String(value ?? '—').trim().replace(/(\\d{1,2}:\\d{2}):\\d{2}/, '$1'));
 }
 
 export async function getDashboard() {
@@ -83,7 +83,7 @@ export async function getDashboard() {
 
   const lines = [];
   let count = 0;
-  const html = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');
+  const html = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   for (const [slug, label, unit] of ITEMS) {
     try {
       const item = current[slug];
@@ -94,12 +94,13 @@ export async function getDashboard() {
         '<i>' + html(change(item)) + '</i>',
       ];
       if (item.t) parts.push('<i>⏱ ' + html(time(item.t)) + '</i>');
-      lines.push(parts.join(' | '));
+      lines.push('│ ' + parts.join(' | ') + ' │');
       count++;
     } catch (error) {
       throw new Error('خطا در پردازش ' + label + ': ' + (error?.message ?? String(error)));
     }
   }
   if (!count) throw new Error('داده‌ای از TGJU دریافت نشد.');
-  return lines.join('\n');
+  const border = '────────────────────────────────────────────────────────';
+  return '╭' + border + '╮\\n' + lines.join('\\n') + '\\n╰' + border + '╯';
 }
