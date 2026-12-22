@@ -14,17 +14,26 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Test TSETMC hostnames and resolved IP routes
+      - name: Test every resolved TSETMC CDN IP and API route
         shell: bash
         run: |
           set +e
-          for host in cdn.tsetmc.com api.tsetmc.com www.tsetmc.com tsetmc.com; do
-            echo "=== HOST: $host ==="
-            getent ahostsv4 "$host" | awk '!seen[$1]++ {print $1}' | head -4
-            curl -4 -sS -L --connect-timeout 4 --max-time 7 -o /tmp/out -w 'GET / http=%{http_code} remote=%{remote_ip} connect=%{time_connect}s total=%{time_total}s bytes=%{size_download}\n' "https://$host/" 2>&1
+          echo "=== DNS CDN ==="
+          getent ahostsv4 cdn.tsetmc.com | awk '!seen[$1]++ {print $1}'
+          echo "=== CDN IP ROUTES: both funds, preserving TLS SNI/Host ==="
+          for ip in 212.16.75.245 94.182.113.116 46.102.143.218 86.104.39.108; do
+            for code in 25559236668122210 34144395039913458; do
+              echo "--- ip=$ip insCode=$code ---"
+              curl -4 -sS --resolve "cdn.tsetmc.com:443:$ip" --connect-timeout 8 --max-time 12 \
+                -H 'Accept: application/json, text/plain, */*' \
+                -H 'User-Agent: Mozilla/5.0' \
+                -o /tmp/out -w 'http=%{http_code} remote=%{remote_ip} connect=%{time_connect}s total=%{time_total}s bytes=%{size_download}\n' \
+                "https://cdn.tsetmc.com/api/ClosingPrice/GetClosingPriceInfo/$code" 2>&1
+              if [ -s /tmp/out ]; then head -c 180 /tmp/out; echo; fi
+            done
           done
-          echo "=== CDN IP ROUTES (preserving TLS SNI/Host) ==="
-          for ip in 94.182.113.116 212.16.75.245; do
-            echo "--- $ip ---"
-            curl -4 -sS --resolve "cdn.tsetmc.com:443:$ip" --connect-timeout 4 --max-time 7 -o /tmp/out -w 'http=%{http_code} remote=%{remote_ip} connect=%{time_connect}s total=%{time_total}s bytes=%{size_download}\n' 'https://cdn.tsetmc.com/api/ClosingPrice/GetClosingPriceInfo/25559236668122210' 2>&1
-          done
+          echo "=== API HOST ==="
+          curl -4 -sS --connect-timeout 8 --max-time 12 -o /tmp/api-out \
+            -w 'http=%{http_code} remote=%{remote_ip} connect=%{time_connect}s total=%{time_total}s bytes=%{size_download}\n' \
+            'https://api.tsetmc.com/api/ClosingPrice/GetClosingPriceInfo/25559236668122210' 2>&1
+          if [ -s /tmp/api-out ]; then head -c 180 /tmp/api-out; echo; fi
