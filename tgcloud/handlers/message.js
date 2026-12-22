@@ -16,6 +16,7 @@ export default async function (message) {
     const sent = await api.sendMessage({
       chat_id: message.chat.id,
       text: dashboard,
+      parse_mode: 'HTML',
       disable_web_page_preview: true,
     });
 
