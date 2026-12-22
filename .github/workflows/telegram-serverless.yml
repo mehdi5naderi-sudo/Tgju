@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - 'tgcloud/handlers/message.js'
+      - 'tgcloud/lib/prices.js'
 
 permissions:
   contents: read
@@ -29,9 +30,10 @@ jobs:
       - name: Initialize project
         run: tgcloud init
 
-      - name: Sync deployed revision and deploy test handler
+      - name: Sync deployed revision and deploy price modules
         run: |
           tgcloud fetch
+          tgcloud push lib/prices
           tgcloud push handlers/message
         env:
           TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
