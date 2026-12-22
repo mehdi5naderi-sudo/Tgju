@@ -24,7 +24,9 @@ jobs:
       - name: Initialize project
         run: tgcloud init
 
-      - name: Deploy test message handler
-        run: tgcloud push handlers/message
+      - name: Sync deployed revision and deploy test handler
+        run: |
+          tgcloud fetch
+          tgcloud push handlers/message
         env:
           TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
