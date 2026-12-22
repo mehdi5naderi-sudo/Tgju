@@ -6,6 +6,7 @@ on:
     branches:
       - main
     paths:
+      - '.github/workflows/telegram-serverless.yml'
       - 'tgcloud/handlers/message.js'
       - 'tgcloud/lib/prices.js'
 
