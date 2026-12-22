@@ -28,18 +28,16 @@ function price(item, slug, unit) {
   }
   if (value == null) return '—';
   const decimals = slug === 'ons' || slug === 'oil_brent' ? 2 : 0;
-  return digits(value.toLocaleString('en-US', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-    useGrouping: true,
-  }));
+  const fixed = value.toFixed(decimals);
+  const [whole, fraction] = fixed.split('.');
+  const grouped = whole.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',');
+  return digits(fraction == null ? grouped : grouped + '.' + fraction);
 }
 
 function tehranClock() {
-  return new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', second: '2-digit',
-    hourCycle: 'h23',
-  }).format(new Date());
+  const d = new Date(Date.now() + 210 * 60 * 1000);
+  return [d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()]
+    .map(v => String(v).padStart(2, '0')).join(':');
 }
 
 function isFresh(raw) {
