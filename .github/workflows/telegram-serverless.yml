@@ -1,0 +1,30 @@
+name: Telegram Serverless deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Telegram Serverless CLI
+        run: npm install --global @tgcloud/cli@0.3.0
+
+      - name: Initialize project
+        run: tgcloud init
+
+      - name: Deploy test message handler
+        run: tgcloud push handlers/message
+        env:
+          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
