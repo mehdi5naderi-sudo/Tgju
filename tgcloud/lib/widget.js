@@ -1,6 +1,6 @@
 // Self-contained Telegram HTML widget. No network access inside the widget.
 export function getPriceWidgetHtml() {
-  return \`<div class="panel">
+  return `<div class="panel">
   <style>
     .panel{font-family:system-ui,sans-serif;color:var(--tg-theme-text-color);direction:rtl}
     .head{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
@@ -28,7 +28,7 @@ export function getPriceWidgetHtml() {
   const W=TelegramWidget, rows=document.getElementById('rows');
   const button=document.getElementById('refresh'), status=document.getElementById('status');
   function draw(data){
-    rows.replaceChildren();
+    while(rows.firstChild) rows.removeChild(rows.firstChild);
     let items=[];
     try{items=JSON.parse(data||'[]')}catch(e){}
     for(const item of items){
@@ -36,11 +36,11 @@ export function getPriceWidgetHtml() {
       const main=document.createElement('div');main.className='main';
       const name=document.createElement('span');name.className='name';name.textContent=item.label;
       const value=document.createElement('span');value.className='value';value.textContent=item.price;
-      main.append(name,value);
+      main.appendChild(name);main.appendChild(value);
       const meta=document.createElement('div');meta.className='meta';
       const change=document.createElement('span');change.className='change';change.textContent=item.change;
       const time=document.createElement('span');time.className='time';time.textContent='⏱ '+item.time;
-      meta.append(change,time);row.append(main,meta);rows.append(row);
+      meta.appendChild(change);meta.appendChild(time);row.appendChild(main);row.appendChild(meta);rows.appendChild(row);
     }
   }
   draw(W.chatData);
@@ -61,5 +61,5 @@ export function getPriceWidgetHtml() {
   });
   W.ready();
 })();
-</script>\`;
+</script>`;
 }
