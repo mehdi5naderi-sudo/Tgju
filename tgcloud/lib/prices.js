@@ -87,8 +87,9 @@ export async function getDashboard() {
     try {
       const item = current[slug];
       if (!item || (item.p == null && !item.p_irr)) continue;
-      const parts = [label + ': ' + price(item, slug, unit), change(item)];
-      if (item.t) parts.push('⏱ ' + time(item.t));
+      const safe = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');
+      const parts = ['<b>' + safe(label) + ':</b> <b>' + safe(price(item, slug, unit)) + '</b>', safe(change(item))];
+      if (item.t) parts.push('⏱ ' + safe(time(item.t)));
       lines.push(parts.join(' | '));
       count++;
     } catch (error) {
