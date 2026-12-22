@@ -19,6 +19,7 @@ export default async function (query) {
       chat_id,
       message_id,
       text: dashboard,
+      parse_mode: 'HTML',
       reply_markup: refreshKeyboard,
       disable_web_page_preview: true,
     });
