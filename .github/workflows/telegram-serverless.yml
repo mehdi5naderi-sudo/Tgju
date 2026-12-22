@@ -31,11 +31,23 @@ jobs:
       - name: Initialize project
         run: tgcloud init
 
-      - name: Sync deployed revision, deploy price modules, and sync webhook
+      - name: Deploy modules and retry webhook sync if Telegram rate-limits
         run: |
           tgcloud fetch
           tgcloud push lib/prices
           tgcloud push handlers/message
-          tgcloud webhook sync
+
+          for attempt in 1 2 3 4 5; do
+            if tgcloud webhook sync; then
+              echo "Webhook is synchronized."
+              exit 0
+            fi
+            if [ "$attempt" -eq 5 ]; then
+              echo "Webhook sync failed after 5 attempts."
+              exit 1
+            fi
+            echo "Webhook sync attempt $attempt failed; waiting 3 seconds before retry."
+            sleep 3
+          done
         env:
           TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
