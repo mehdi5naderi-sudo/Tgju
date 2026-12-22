@@ -1,4 +1,4 @@
-// Telegram handler: compact TGJU-only dashboard.
+// Telegram handler: send only the prices and attach a refresh button.
 import { api } from 'sdk';
 import { getDashboard } from '../lib/prices.js';
 
@@ -13,12 +13,22 @@ export default async function (message) {
 
   try {
     const dashboard = await getDashboard();
-    await api.sendMessage({
+    const sent = await api.sendMessage({
       chat_id: message.chat.id,
       text: dashboard,
-      reply_markup: refreshKeyboard,
       disable_web_page_preview: true,
     });
+
+    // Attach the inline keyboard explicitly after creating the message.
+    try {
+      await api.editMessageReplyMarkup({
+        chat_id: message.chat.id,
+        message_id: sent.message_id,
+        reply_markup: refreshKeyboard,
+      });
+    } catch (error) {
+      console.error('Could not attach refresh button:', error);
+    }
   } catch (error) {
     await api.sendMessage({
       chat_id: message.chat.id,
