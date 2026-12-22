@@ -81,7 +81,7 @@ export async function getDashboard() {
   const current = data?.current;
   if (!current || typeof current !== 'object') throw new Error('داده‌های TGJU قابل خواندن نیست.');
 
-  const lines = ['📊 داشبورد قیمت‌ها', ''];
+  const lines = [];
   let count = 0;
   for (const [slug, label, unit] of ITEMS) {
     try {
@@ -96,6 +96,5 @@ export async function getDashboard() {
     }
   }
   if (!count) throw new Error('داده‌ای از TGJU دریافت نشد.');
-  lines.push('', 'آخرین دریافت: ' + digits(tehranClock().slice(0, 5)));
   return lines.join('\n');
 }
