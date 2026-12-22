@@ -41,7 +41,7 @@ async function testTsetmc(insCode, label) {
 
 export default async function (message) {
   const incoming = String(message.text ?? '').trim().toLowerCase();
-  const command = incoming.split(/\\s+/)[0].split('@')[0];
+  const command = incoming.split(/\s+/)[0].split('@')[0];
   if (!['/start', '/price', '/prices', '/tsetmc-test'].includes(command)) return;
 
   const chat_id = message.chat.id;
@@ -91,7 +91,7 @@ export default async function (message) {
     try {
       await api.sendMessage({
         chat_id,
-        text: '❌ عملیات در این مرحله متوقف شد.\\nعلت: ' + detail,
+        text: '❌ عملیات در این مرحله متوقف شد.\nعلت: ' + detail,
       });
     } catch (sendError) {
       console.log('Could not send diagnostic to Telegram:', errorText(sendError));
