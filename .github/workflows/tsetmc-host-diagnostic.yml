@@ -1,0 +1,30 @@
+name: TSETMC host and route diagnostics
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/tsetmc-host-diagnostic.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test TSETMC hostnames and resolved IP routes
+        shell: bash
+        run: |
+          set +e
+          for host in cdn.tsetmc.com api.tsetmc.com www.tsetmc.com tsetmc.com; do
+            echo "=== HOST: $host ==="
+            getent ahostsv4 "$host" | awk '!seen[$1]++ {print $1}' | head -4
+            curl -4 -sS -L --connect-timeout 4 --max-time 7 -o /tmp/out -w 'GET / http=%{http_code} remote=%{remote_ip} connect=%{time_connect}s total=%{time_total}s bytes=%{size_download}\n' "https://$host/" 2>&1
+          done
+          echo "=== CDN IP ROUTES (preserving TLS SNI/Host) ==="
+          for ip in 94.182.113.116 212.16.75.245; do
+            echo "--- $ip ---"
+            curl -4 -sS --resolve "cdn.tsetmc.com:443:$ip" --connect-timeout 4 --max-time 7 -o /tmp/out -w 'http=%{http_code} remote=%{remote_ip} connect=%{time_connect}s total=%{time_total}s bytes=%{size_download}\n' 'https://cdn.tsetmc.com/api/ClosingPrice/GetClosingPriceInfo/25559236668122210' 2>&1
+          done
