@@ -1,3 +1,4 @@
+// Price sources: TGJU for public market data, TSETMC for Kahroba and Ayar funds.
 import { fetch } from 'sdk';
 
 const ITEMS = [
