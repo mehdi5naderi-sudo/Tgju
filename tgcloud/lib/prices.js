@@ -65,28 +65,25 @@ function time(value) {
   return digits(String(value ?? '—').trim().replace(/(\d{1,2}:\d{2}):\d{2}/, '$1'));
 }
 
-export async function getDashboard(onProgress = async () => {}) {
+export async function getDashboard() {
   let response;
   try {
-    await onProgress('مرحله ۱ از ۲: اتصال به منبع TGJU...');
     response = await fetch('https://call1.tgju.org/ajax.json?_=' + Date.now(), {
       headers: { Accept: 'application/json', 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
     });
   } catch (error) {
-    throw new Error('TGJU: خطا در اتصال یا دریافت پاسخ: ' + (error?.message ?? String(error)));
+    throw new Error('خطا در اتصال به TGJU: ' + (error?.message ?? String(error)));
   }
-  if (!response.ok) throw new Error('TGJU: پاسخ HTTP ' + response.status);
+  if (!response.ok) throw new Error('خطای TGJU: پاسخ HTTP ' + response.status);
   let data;
   try { data = await response.json(); }
-  catch (error) { throw new Error('TGJU: پاسخ دریافت شد اما JSON معتبر نبود: ' + (error?.message ?? String(error))); }
+  catch (error) { throw new Error('پاسخ TGJU معتبر نیست: ' + (error?.message ?? String(error))); }
   const current = data?.current;
-  if (!current || typeof current !== 'object') throw new Error('TGJU: پاسخ معتبر است اما بخش current در آن پیدا نشد.');
+  if (!current || typeof current !== 'object') throw new Error('داده‌های TGJU قابل خواندن نیست.');
 
-  await onProgress('مرحله ۲ از ۲: آماده‌سازی داشبورد از داده‌های TGJU...');
   const lines = ['📊 داشبورد قیمت‌ها', ''];
   let count = 0;
   for (const [slug, label, unit] of ITEMS) {
-    await onProgress('در حال پردازش ' + label + '...');
     try {
       const item = current[slug];
       if (!item || (item.p == null && !item.p_irr)) continue;
@@ -95,10 +92,10 @@ export async function getDashboard(onProgress = async () => {}) {
       lines.push(parts.join(' | '));
       count++;
     } catch (error) {
-      throw new Error('خطا هنگام پردازش ' + label + ': ' + (error?.message ?? String(error)));
+      throw new Error('خطا در پردازش ' + label + ': ' + (error?.message ?? String(error)));
     }
   }
-  if (!count) throw new Error('داده‌ای از منابع قیمت دریافت نشد.');
+  if (!count) throw new Error('داده‌ای از TGJU دریافت نشد.');
   lines.push('', 'آخرین دریافت: ' + digits(tehranClock().slice(0, 5)));
   return lines.join('\n');
 }
