@@ -21,7 +21,7 @@ jobs:
           echo "=== DNS CDN ==="
           getent ahostsv4 cdn.tsetmc.com | awk '!seen[$1]++ {print $1}'
           echo "=== CDN IP ROUTES: both funds, preserving TLS SNI/Host ==="
-          for ip in 212.16.75.245 94.182.113.116 46.102.143.218 86.104.39.108; do
+          for ip in 212.16.75.245 94.182.113.116 46.102.143.218 86.104.39.108 94.182.113.115; do
             for code in 25559236668122210 34144395039913458; do
               echo "--- ip=$ip insCode=$code ---"
               curl -4 -sS --resolve "cdn.tsetmc.com:443:$ip" --connect-timeout 8 --max-time 12 \
