@@ -70,22 +70,18 @@ function time(value) {
 }
 
 async function tsetmc(insCode) {
-  if (typeof AbortSignal === 'undefined' || typeof AbortSignal.timeout !== 'function') {
-    throw new Error('TSETMC: قابلیت timeout در محیط اجرا در دسترس نیست.');
-  }
+  const url = 'https://cdn.tsetmc.com/api/ClosingPrice/GetClosingPriceInfo/' +
+    insCode + '?_=' + Date.now();
 
   let response;
   try {
-    response = await fetch('https://cdn.tsetmc.com/api/ClosingPrice/GetClosingPriceInfo/' +
-      insCode + '?_=' + Date.now(), {
-        headers: { Accept: 'application/json, text/plain, */*' },
-        signal: AbortSignal.timeout(12000),
-      });
+    // Telegram Serverless has no runtime timers/AbortSignal.timeout;
+    // use its SDK fetch directly and report network errors precisely.
+    response = await fetch(url, {
+      headers: { Accept: 'application/json, text/plain, */*' },
+    });
   } catch (error) {
-    if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
-      throw new Error('TSETMC: درخواست پس از ۱۲ ثانیه timeout شد؛ سرور پاسخ نداد.');
-    }
-    throw new Error('TSETMC: خطای شبکه: ' + (error?.message ?? String(error)));
+    throw new Error('TSETMC: خطای اتصال/شبکه: ' + (error?.message ?? String(error)));
   }
 
   if (!response.ok) {
@@ -96,7 +92,8 @@ async function tsetmc(insCode) {
   try {
     payload = await response.json();
   } catch (error) {
-    throw new Error('TSETMC: پاسخ رسید اما JSON قابل‌خواندن نبود: ' + (error?.message ?? String(error)));
+    throw new Error('TSETMC: پاسخ HTTP دریافت شد اما JSON معتبر نبود: ' +
+      (error?.message ?? String(error)));
   }
 
   const info = payload?.closingPriceInfo ?? payload ?? {};
