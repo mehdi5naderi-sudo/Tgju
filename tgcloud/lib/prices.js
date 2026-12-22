@@ -30,7 +30,7 @@ function price(item, slug, unit) {
   const decimals = slug === 'ons' || slug === 'oil_brent' ? 2 : 0;
   const fixed = value.toFixed(decimals);
   const [whole, fraction] = fixed.split('.');
-  const grouped = whole.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   return digits(fraction == null ? grouped : grouped + '.' + fraction);
 }
 
@@ -81,17 +81,22 @@ export async function getDashboard(onProgress = async () => {}) {
   catch (error) { throw new Error('TGJU: پاسخ دریافت شد اما JSON معتبر نبود: ' + (error?.message ?? String(error))); }
   const current = data?.current;
   if (!current || typeof current !== 'object') throw new Error('TGJU: پاسخ معتبر است اما بخش current در آن پیدا نشد.');
-  await onProgress('مرحله ۲ از ۲: آماده‌سازی داشبورد از داده‌های TGJU...');
 
+  await onProgress('مرحله ۲ از ۲: آماده‌سازی داشبورد از داده‌های TGJU...');
   const lines = ['📊 داشبورد قیمت‌ها', ''];
   let count = 0;
   for (const [slug, label, unit] of ITEMS) {
-    const item = current[slug];
-    if (!item || (item.p == null && !item.p_irr)) continue;
-    const parts = [label + ': ' + price(item, slug, unit), change(item)];
-    if (item.t) parts.push('⏱ ' + time(item.t));
-    lines.push(parts.join(' | '));
-    count++;
+    await onProgress('در حال پردازش ' + label + '...');
+    try {
+      const item = current[slug];
+      if (!item || (item.p == null && !item.p_irr)) continue;
+      const parts = [label + ': ' + price(item, slug, unit), change(item)];
+      if (item.t) parts.push('⏱ ' + time(item.t));
+      lines.push(parts.join(' | '));
+      count++;
+    } catch (error) {
+      throw new Error('خطا هنگام پردازش ' + label + ': ' + (error?.message ?? String(error)));
+    }
   }
   if (!count) throw new Error('داده‌ای از منابع قیمت دریافت نشد.');
   lines.push('', 'آخرین دریافت: ' + digits(tehranClock().slice(0, 5)));
