@@ -22,7 +22,7 @@ export default async function (query) {
     const rows = await getDashboardData();
     const text = rows.map(row =>
       '<b>' + escapeHtml(row.label) + ': ' + escapeHtml(row.price) + '</b> | ' +
-      '<i>' + escapeHtml(row.change) + ' | ' + escapeHtml(row.time) + '</i>'
+      '<i>' + escapeHtml(row.change) + '</i>'
     ).join('\n');
     await api.editMessageText({
       chat_id,
