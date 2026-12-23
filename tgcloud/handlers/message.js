@@ -15,7 +15,7 @@ const escapeHtml = value => String(value)
 function formatDashboard(rows) {
   return '📊 <b>داشبورد قیمت‌ها</b>\n\n' + rows.map(row =>
     '<b>' + escapeHtml(row.label) + ': ' + escapeHtml(row.price) + '</b> | ' +
-    escapeHtml(row.change)
+    escapeHtml(row.change) + ' | ' + escapeHtml(row.time)
   ).join('\n') + '\n\n<i>منبع: TGJU</i>';
 }
 
