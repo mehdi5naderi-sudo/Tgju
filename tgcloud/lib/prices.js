@@ -62,7 +62,10 @@ function change(item) {
 }
 
 function time(value) {
-  return digits(String(value ?? '—').trim().replace(/(\d{1,2}:\d{2}):\d{2}/, '$1'));
+  const normalized = String(value ?? '—').trim()
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+  const withoutSeconds = normalized.replace(/(\d{1,2}:\d{2}):\d{2}(?=\D|$)/, '$1');
+  return digits(withoutSeconds);
 }
 
 export async function getDashboardData() {
