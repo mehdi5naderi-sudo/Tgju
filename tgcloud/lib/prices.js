@@ -58,7 +58,7 @@ function change(item) {
   const fresh = isFresh(item.t);
   const marker = !fresh ? '⚪' : direction === 'high' ? '🟢' : direction === 'low' ? '🔴' : '🟡';
   const sign = direction === 'high' ? '+' : direction === 'low' ? '−' : '';
-  return marker + ' ' + sign + digits(Math.abs(pct).toFixed(2)) + '%';
+  return marker + ' ' + sign + digits(Math.abs(pct).toFixed(2));
 }
 
 function time(value) {
@@ -111,6 +111,6 @@ export async function getDashboard() {
     .replace(/"/g, '&quot;');
   return rows.map(row =>
     '<b>' + escapeHtml(row.label) + ': ' + escapeHtml(row.price) + '</b> | ' +
-    '<i>' + escapeHtml(row.change) + ' | ⏱ ' + escapeHtml(row.time) + '</i>'
+    '<i>' + escapeHtml(row.change) + ' | ' + escapeHtml(row.time) + '</i>'
   ).join('\n');
 }
