@@ -310,7 +310,11 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             if(price18<=0)return null;
             JSONObject item=new JSONObject();
             item.put("p",price18);
-            item.put("t",payload.optString("date","—"));
+            String date=payload.optString("date","");
+            int separator=date.indexOf('T');
+            if(separator>=0)date=date.substring(separator+1);
+            if(date.length()>=5)date=date.substring(0,5);
+            item.put("t",date.isEmpty()?"—":date);
             return item;
         }finally{
             if(con!=null)con.disconnect();
