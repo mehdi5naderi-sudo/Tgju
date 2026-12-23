@@ -242,7 +242,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
                 JSONObject current=root.optJSONObject("current");
                 if(current!=null){
                     for(String key:keys){
-                        if(key==null||key.isEmpty()||isTsetmcKey(key))continue;
+                        if(key==null||key.isEmpty()||isTsetmcKey(key)||isMilliKey(key))continue;
                         JSONObject item=current.optJSONObject(key);
                         if(item!=null)data.put(key,item);
                     }
@@ -250,7 +250,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             }
         }catch(Exception ignored){}finally{if(con!=null)con.disconnect();}
 
-        // New alternatives use TSETMC; old TGJU selections remain unchanged.
+        // TSETMC alternatives are kept separate from the TGJU feed.
         for(String key:keys){
             if(!isTsetmcKey(key))continue;
             try{
@@ -266,6 +266,15 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             }catch(Exception ignored){}
         }
 
+        // Milli quotes price18 in Rial per milligram; keep its own timestamp.
+        for(String key:keys){
+            if(!isMilliKey(key))continue;
+            try{
+                JSONObject item=fetchMilliPrice();
+                if(item!=null)data.put(key,item);
+            }catch(Exception ignored){}
+        }
+
         return hasAny(keys,data);
     }
 
@@ -273,6 +282,39 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         return "ime_fund_kahroba_tsetmc".equals(key)
                 ||"ime_fund_ayar_tsetmc".equals(key)
                 ||"tsetmc_index_total".equals(key);
+    }
+
+    private static boolean isMilliKey(String key){
+        return "milli_gold".equals(key);
+    }
+
+    private static JSONObject fetchMilliPrice()throws Exception{
+        HttpURLConnection con=null;
+        try{
+            URL url=new URL("https://milli.gold/api/v1/public/milli-price/external?_="+System.currentTimeMillis());
+            con=(HttpURLConnection)url.openConnection();
+            con.setRequestMethod("GET");
+            con.setConnectTimeout(12000);
+            con.setReadTimeout(12000);
+            con.setUseCaches(false);
+            con.setRequestProperty("Accept","application/json");
+            con.setRequestProperty("Cache-Control","no-cache, no-store, max-age=0");
+            con.setRequestProperty("Pragma","no-cache");
+            con.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36");
+            if(con.getResponseCode()!=200)return null;
+            JSONObject root=new JSONObject(read(con));
+            if(root.optInt("code",-1)!=0)return null;
+            JSONObject payload=root.optJSONObject("data");
+            if(payload==null||!payload.has("price18"))return null;
+            double price18=payload.optDouble("price18",0);
+            if(price18<=0)return null;
+            JSONObject item=new JSONObject();
+            item.put("p",price18);
+            item.put("t",payload.optString("date","—"));
+            return item;
+        }finally{
+            if(con!=null)con.disconnect();
+        }
     }
 
     // Read the intraday history endpoint; use its final record as the current index.
@@ -483,6 +525,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             if("gc30".equals(k))return "gc30";
             if("sekee".equals(k))return "Imami";
             if("crypto-bitcoin".equals(k))return "Bitcoin";
+            if("milli_gold".equals(k))return "Milli";
             if("tsetmc_index_total".equals(k))return "Total Index";
         }
         if("crypto-tether-irr".equals(k))return "تتر";
@@ -497,6 +540,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         if("gc30".equals(k))return "بورس";
         if("sekee".equals(k))return "امامی";
         if("crypto-bitcoin".equals(k))return "بیت‌کوین";
+        if("milli_gold".equals(k))return "میلی";
         if("tsetmc_index_total".equals(k))return "شاخص کل بورس";
         return k;
     }
@@ -504,7 +548,9 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
     private static String price(JSONObject o,String k){
         try{
             double n;
-            if("ons".equals(k)||"oil_brent".equals(k)||"gc30".equals(k)||"crypto-bitcoin".equals(k)||"tsetmc_index_total".equals(k))
+            if("milli_gold".equals(k))
+                n=Double.parseDouble(o.optString("p","0").replace(",",""))*100.0;
+            else if("ons".equals(k)||"oil_brent".equals(k)||"gc30".equals(k)||"crypto-bitcoin".equals(k)||"tsetmc_index_total".equals(k))
                 n=Double.parseDouble(o.optString("p","0").replace(",",""));
             else
                 n=Double.parseDouble(o.optString("p","0").replace(",",""))/10.0;
