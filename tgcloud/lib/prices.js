@@ -61,6 +61,9 @@ function change(item) {
   return marker + ' ' + sign + digits(Math.abs(pct).toFixed(2));
 }
 
+function time(value) {
+  return digits(String(value ?? '—').trim().replace(/(\d{1,2}:\d{2}):\d{2}/, '$1'));
+}
 
 export async function getDashboardData() {
   let response;
@@ -87,6 +90,7 @@ export async function getDashboardData() {
         label,
         price: price(item, slug, unit),
         change: change(item),
+        time: item.t ? time(item.t) : '—',
       });
     } catch (error) {
       throw new Error('خطا در پردازش ' + label + ': ' + (error?.message ?? String(error)));
@@ -107,6 +111,6 @@ export async function getDashboard() {
     .replace(/"/g, '&quot;');
   return rows.map(row =>
     '<b>' + escapeHtml(row.label) + ': ' + escapeHtml(row.price) + '</b> | ' +
-    '<i>' + escapeHtml(row.change) + '</i>'
+    '<i>' + escapeHtml(row.change) + ' | ' + escapeHtml(row.time) + '</i>'
   ).join('\n');
 }
