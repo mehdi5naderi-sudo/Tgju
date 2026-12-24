@@ -20,10 +20,9 @@ export default async function (query) {
   const message_id = query.message.message_id;
   try {
     const rows = await getDashboardData();
-    const text = rows.map(row =>
-      escapeHtml(row.change) + ' | <b>' + escapeHtml(row.label) + ': ' + escapeHtml(row.price) + '</b> | ' +
-      '<i>' + escapeHtml(row.time) + '</i>'
-    ).join('\n');
+    const text = '📊 <b>داشبورد قیمت‌ها</b>\n\n' + rows.map(row =>
+      escapeHtml(row.change) + ' | <b>' + escapeHtml(row.label) + ': ' + escapeHtml(row.price) + '</b> | ' + escapeHtml(row.time)
+    ).join('\n') + '\n\n<i>منبع: TGJU</i>';
     await api.editMessageText({
       chat_id,
       message_id,
