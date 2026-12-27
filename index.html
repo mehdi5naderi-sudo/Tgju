@@ -55,6 +55,14 @@ button{font-family:inherit}
  <div class="controls"><button class="controlBtn" id="refreshBtn" type="button">↻ بروزرسانی</button></div>
  <div id="status" class="status" role="status" aria-live="polite" hidden></div>
  <div id="tgju-data"><div class="loading">در حال دریافت اطلاعات...</div></div>
+ <details id="debugPanel" style="margin-top:14px;color:#ddd">
+  <summary style="cursor:pointer;padding:10px;background:#252525;border-radius:8px">گزارش عیب‌یابی</summary>
+  <div style="display:flex;gap:8px;margin:8px 0">
+   <button class="controlBtn" id="copyLogBtn" type="button">کپی گزارش</button>
+   <button class="controlBtn" id="clearLogBtn" type="button">پاک‌کردن</button>
+  </div>
+  <pre id="debugLog" dir="ltr" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#080808;border:1px solid #444;border-radius:8px;padding:10px;font:12px/1.6 monospace;max-height:45vh;overflow:auto">آماده ثبت گزارش...</pre>
+ </details>
 </main>
 <script>
 (function(){
@@ -79,6 +87,21 @@ const box=document.getElementById('tgju-data');
 const statusBox=document.getElementById('status');
 const refreshBtn=document.getElementById('refreshBtn');
 let lastGoodItems=null;
+const debugLog=document.getElementById('debugLog');
+const logLines=[];
+function logDebug(message,details){
+ const line='['+new Date().toLocaleString() +'] '+message+(details===undefined?'':'\n'+(typeof details==='string'?details:JSON.stringify(details,null,2)));
+ logLines.push(line);
+ if(logLines.length>100)logLines.shift();
+ debugLog.textContent=logLines.join('\n\n');
+}
+document.getElementById('copyLogBtn').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(logLines.join('\n\n'));document.getElementById('copyLogBtn').textContent='کپی شد';}
+ catch(error){logDebug('خطا در کپی گزارش',String(error));}
+});
+document.getElementById('clearLogBtn').addEventListener('click',()=>{logLines.length=0;debugLog.textContent='گزارش پاک شد.';});
+window.addEventListener('error',event=>logDebug('خطای JavaScript',{message:event.message,source:event.filename,line:event.lineno,column:event.colno}));
+window.addEventListener('unhandledrejection',event=>logDebug('Promise ردشده',String(event.reason&&event.reason.stack||event.reason)));
 function showStatus(message,isError){
  statusBox.textContent=message;
  statusBox.className=isError?'status error':'status';
@@ -168,11 +191,17 @@ async function load(){
  const started=Date.now();
  const requestId=String(started);
  try{
+  logDebug('شروع دریافت TGJU',{url:SOURCE,online:navigator.onLine,userAgent:navigator.userAgent});
   const response=await fetch(SOURCE+'?_='+requestId,{cache:'no-store',headers:{'Accept':'application/json'}});
   const received=Date.now();
   const duration=received-started;
+  logDebug('پاسخ سرور TGJU',{status:response.status,statusText:response.statusText,ok:response.ok,durationMs:duration,contentType:response.headers.get('content-type'),url:response.url});
+  const responseText=await response.text();
+  logDebug('نمونه پاسخ خام (حداکثر ۱۸۰۰ نویسه)',responseText.slice(0,1800));
   if(!response.ok)throw new Error('HTTP '+response.status);
-  const data=await response.json();
+  let data;
+  try{data=JSON.parse(responseText);}catch(parseError){logDebug('خطای تبدیل پاسخ به JSON',String(parseError));throw parseError;}
+  logDebug('ساختار پاسخ',{topLevelKeys:Object.keys(data||{}),hasCurrent:!!(data&&data.current),currentKeys:data&&data.current&&typeof data.current==='object'?Object.keys(data.current):[]});
   const current=data&&data.current;
   if(!current||typeof current!=='object')throw new Error('ساختار current در پاسخ پیدا نشد');
   const [kahrobaTsetmc,ayarTsetmc]=await Promise.all([fetchTsetmc('25559236668122210'),fetchTsetmc('34144395039913458')]);
@@ -185,6 +214,7 @@ async function load(){
   showStatus('',false);
  }catch(error){
   const message=error&&error.message?error.message:String(error);
+  logDebug('شکست بارگذاری وب‌اپ',{message,stack:error&&error.stack?error.stack:null,elapsedMs:Date.now()-started});
   showStatus('خطا در دریافت اطلاعات: '+message,true);
   if(!lastGoodItems)box.innerHTML='<div class="error">دریافت اطلاعات ناموفق بود.</div>';
  }finally{
@@ -192,7 +222,7 @@ async function load(){
   refreshBtn.textContent='↻ بروزرسانی';
  }
 }
-refreshBtn.addEventListener('click',load);
+refreshBtn.addEventListener('click',()=>{logDebug('کاربر بروزرسانی را انتخاب کرد');load();});
 load();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
