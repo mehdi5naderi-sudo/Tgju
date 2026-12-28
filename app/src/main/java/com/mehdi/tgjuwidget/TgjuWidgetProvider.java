@@ -475,7 +475,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
                 if(stale)color=YELLOW;
                 String rawTime=o.optString("t","—");
                 // For the total index, treat any TSETMC timestamp after 12:30 as 12:30.
-                // The existing five-minute timeColor rule will then turn the price white after 12:35.
+                // The existing ten-minute timeColor rule will then turn the price white after 12:40.
                 if("tsetmc_index_total".equals(k))rawTime=clampIndexTime(rawTime);
                 if(stale&&isTsetmcKey(k)){
                     String staleDate="tsetmc_index_total".equals(k)?o.optString("dEven",""):o.optString("finalLastDate","");
@@ -609,7 +609,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         changed.set(java.util.Calendar.SECOND,sec);
         changed.set(java.util.Calendar.MILLISECOND,0);
         long age=System.currentTimeMillis()-changed.getTimeInMillis();
-        return age>=0&&age<=5*60*1000?changeColor:Color.WHITE;
+        return age>=0&&age<=10*60*1000?changeColor:Color.WHITE;
     }
 
     private static String normalizeTsetmcDate(Object raw){
