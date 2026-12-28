@@ -501,14 +501,16 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setTextColor(NAME_INLINE_IDS[i],nameColor);
             v.setTextColor(NAME_VERTICAL_IDS[i],nameColor);
             v.setTextColor(NAME_RIGHT_IDS[i],nameColor);
-            v.setTextViewText(PRICE_IDS[i],digits(price,en)); v.setTextColor(PRICE_IDS[i],color);
-            v.setTextViewText(PRICE_INLINE_IDS[i],digits(price,en)); v.setTextColor(PRICE_INLINE_IDS[i],color);
-            v.setTextViewText(PRICE_VERTICAL_IDS[i],digits(price,en)); v.setTextColor(PRICE_VERTICAL_IDS[i],color);
-            v.setTextViewText(PRICE_RIGHT_IDS[i],digits(price,en)); v.setTextColor(PRICE_RIGHT_IDS[i],color);
-            v.setTextViewText(PCT_IDS[i],digits(pct,en)); v.setTextColor(PCT_IDS[i],muted);
-            v.setTextViewText(TIME_IDS[i],digits(time,en)); v.setTextColor(TIME_IDS[i],muted);
-            v.setTextViewText(PCT_INLINE_IDS[i],digits(pct,en)); v.setTextColor(PCT_INLINE_IDS[i],muted);
-            v.setTextViewText(TIME_INLINE_IDS[i],digits(time,en)); v.setTextColor(TIME_INLINE_IDS[i],muted);
+            // Experimental color swap: price uses the previous time/percentage color,
+            // while percentage and time use the previous price/status color.
+            v.setTextViewText(PRICE_IDS[i],digits(price,en)); v.setTextColor(PRICE_IDS[i],muted);
+            v.setTextViewText(PRICE_INLINE_IDS[i],digits(price,en)); v.setTextColor(PRICE_INLINE_IDS[i],muted);
+            v.setTextViewText(PRICE_VERTICAL_IDS[i],digits(price,en)); v.setTextColor(PRICE_VERTICAL_IDS[i],muted);
+            v.setTextViewText(PRICE_RIGHT_IDS[i],digits(price,en)); v.setTextColor(PRICE_RIGHT_IDS[i],muted);
+            v.setTextViewText(PCT_IDS[i],digits(pct,en)); v.setTextColor(PCT_IDS[i],color);
+            v.setTextViewText(TIME_IDS[i],digits(time,en)); v.setTextColor(TIME_IDS[i],color);
+            v.setTextViewText(PCT_INLINE_IDS[i],digits(pct,en)); v.setTextColor(PCT_INLINE_IDS[i],color);
+            v.setTextViewText(TIME_INLINE_IDS[i],digits(time,en)); v.setTextColor(TIME_INLINE_IDS[i],color);
         }
         final long failedAt=ok?0L:android.os.SystemClock.elapsedRealtime();
         p.edit().putBoolean("refreshFailed",!ok).putLong("refreshFailedAt",failedAt).apply();
