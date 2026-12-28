@@ -474,6 +474,9 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
                 boolean stale=isTsetmcKey(k)&&o.optBoolean("stale",false);
                 if(stale)color=YELLOW;
                 String rawTime=o.optString("t","—");
+                // For the total index, treat any TSETMC timestamp after 12:30 as 12:30.
+                // The existing five-minute timeColor rule will then turn the price white after 12:35.
+                if("tsetmc_index_total".equals(k))rawTime=clampIndexTime(rawTime);
                 if(stale&&isTsetmcKey(k)){
                     String staleDate="tsetmc_index_total".equals(k)?o.optString("dEven",""):o.optString("finalLastDate","");
                     time=formatTsetmcDate(staleDate,p.getInt("dateFormat",0),p.getInt("dateOrder",0));
@@ -572,6 +575,18 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         if(s==null)return "—";
         if(en)return s.replace('۰','0').replace('۱','1').replace('۲','2').replace('۳','3').replace('۴','4').replace('۵','5').replace('۶','6').replace('۷','7').replace('۸','8').replace('۹','9').replace('٬',',').replace('٫','.').replace('٪','%');
         return s.replace('0','۰').replace('1','۱').replace('2','۲').replace('3','۳').replace('4','۴').replace('5','۵').replace('6','۶').replace('7','۷').replace('8','۸').replace('9','۹').replace(',', '٬').replace('.', '٫').replace('%','٪');
+    }
+
+    private static String clampIndexTime(String rawTime){
+        if(rawTime==null)return rawTime;
+        java.util.regex.Matcher m=java.util.regex.Pattern
+                .compile("^\\s*(\\d{1,2}):(\\d{2})(?::(\\d{2}))?\\s*$")
+                .matcher(rawTime);
+        if(!m.matches())return rawTime;
+        int h=Integer.parseInt(m.group(1)),min=Integer.parseInt(m.group(2));
+        int sec=m.group(3)==null?0:Integer.parseInt(m.group(3));
+        if(h*3600+min*60+sec>12*3600+30*60)return "12:30:00";
+        return rawTime;
     }
 
     private static int timeColor(String rawTime,int changeColor){
