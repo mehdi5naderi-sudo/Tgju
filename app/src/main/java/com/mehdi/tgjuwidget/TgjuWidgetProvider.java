@@ -474,8 +474,8 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
                 boolean stale=isTsetmcKey(k)&&o.optBoolean("stale",false);
                 if(stale)color=YELLOW;
                 String rawTime=o.optString("t","—");
-                // For the total index, treat any TSETMC timestamp after 12:30 as 12:30.
-                // The existing ten-minute timeColor rule will then turn the price white after 12:40.
+                // For the total index, treat any TSETMC timestamp after 13:00 as 13:00.
+                // The existing ten-minute timeColor rule will then turn the price white after 13:10.
                 if("tsetmc_index_total".equals(k))rawTime=clampIndexTime(rawTime);
                 if(stale&&isTsetmcKey(k)){
                     String staleDate="tsetmc_index_total".equals(k)?o.optString("dEven",""):o.optString("finalLastDate","");
@@ -585,7 +585,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         if(!m.matches())return rawTime;
         int h=Integer.parseInt(m.group(1)),min=Integer.parseInt(m.group(2));
         int sec=m.group(3)==null?0:Integer.parseInt(m.group(3));
-        if(h*3600+min*60+sec>12*3600+30*60)return "12:30:00";
+        if(h*3600+min*60+sec>13*3600)return "13:00:00";
         return rawTime;
     }
 
