@@ -95,7 +95,7 @@ public class WidgetSettingsActivity extends Activity {
         for(int i=0;i<5;i++){String k=p.getString("key"+i,KEYS[i]);spinners[i].setSelection(idx.containsKey(k)?idx.get(k):i);}
         java.util.ArrayList<String> oldExtras=new java.util.ArrayList<>();
         for(int i=5;i<SLOT_COUNT;i++){String k=p.getString("key"+i,"");if(!k.isEmpty()&&!oldExtras.contains(k))oldExtras.add(k);}
-        for(int i=5;i<=6;i++){String k=(i-5)<oldExtras.size()?oldExtras.get(i-5):"";int sel=0;for(int j=0;j<KEYS.length;j++)if(KEYS[j].equals(k)){sel=j+1;break;}spinners[i].setSelection(sel);}
+        for(int i=5;i<=7;i++){String k=(i-5)<oldExtras.size()?oldExtras.get(i-5):"";int sel=0;for(int j=0;j<KEYS.length;j++)if(KEYS[j].equals(k)){sel=j+1;break;}spinners[i].setSelection(sel);}
         priceSize.setText(String.valueOf(p.getInt("priceSize",22)));pctSize.setText(String.valueOf(p.getInt("pctSize",13)));timeSize.setText(String.valueOf(p.getInt("timeSize",11)));refreshSize.setText(String.valueOf(p.getInt("refreshSize",9)));nameSize.setText(String.valueOf(p.getInt("nameSize",10)));
         language.setSelection(p.getString("lang","fa").equals("en")?1:0);int savedDateFormat=p.getInt("dateFormat",0);dateFormat.setSelection(Math.max(0,Math.min(dateFormat.getCount()-1,savedDateFormat)));dateOrder.setSelection(Math.max(0,Math.min(dateOrder.getCount()-1,p.getInt("dateOrder",0))));
         int extraCount=0;for(int i=5;i<SLOT_COUNT;i++)if(!p.getString("key"+i,"").isEmpty())extraCount++;
