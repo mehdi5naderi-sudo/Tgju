@@ -91,8 +91,8 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
         int metaWidth=p.getInt("metaWidth",40),metaLayout=p.getInt("metaLayout",0),pctWidth=p.getInt("pctWidth",40),timeWidth=p.getInt("timeWidth",40);
         int namePosition=p.getInt("namePosition",1);
         int selectedCount=0; for(int i=0;i<SLOT_COUNT;i++) if(!p.getString("key"+i,i<5?DEFAULT_KEYS[i]:"").isEmpty()) selectedCount++;
-        int displayCount=Math.max(5,Math.min(7,p.getInt("displayCount",Math.max(5,Math.min(7,selectedCount)))));
-        // Scale row typography with the selected row count so seven rows remain readable in the same widget area.
+        int displayCount=Math.max(5,Math.min(8,p.getInt("displayCount",Math.max(5,Math.min(8,selectedCount)))));
+        // Scale row typography with the selected row count so up to eight rows fit in the same widget area.
         float sizeScale=5f/displayCount;
         // Enlarge widget text while retaining row-count scaling to avoid clipping.
         float readabilityBoost=1.20f;
@@ -149,7 +149,7 @@ public class TgjuWidgetProvider extends AppWidgetProvider {
             v.setTextColor(DASH_VERTICAL_IDS[i],muted);
             v.setTextColor(DASH_HORIZONTAL_IDS[i],muted);
         }
-        // The selected five, six, or seven static rows share the available height equally.
+        // The selected five, six, seven, or eight static rows share the available height equally.
         // The layout itself defines the three columns for right-title mode:
         // value | percentage/time | fixed-width title.
         for(int i=0;i<SLOT_COUNT;i++){
