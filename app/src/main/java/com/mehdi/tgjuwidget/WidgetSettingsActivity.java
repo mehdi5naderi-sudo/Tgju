@@ -44,9 +44,9 @@ public class WidgetSettingsActivity extends Activity {
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(16),dp(12),dp(16),dp(20));scroll.addView(root);
         root.addView(label("شماره بیلد: "+BuildConfig.BUILD_NUMBER),lpTop());
         root.addView(label("منبع داده‌ها: TGJU و TSETMC"),lpTop());TextView title=label("تنظیمات ویجت TGJU");title.setTextSize(22);title.setTextColor(Color.rgb(64,196,255));root.addView(title,lp());
-        root.addView(label("۵ شاخص اصلی؛ امکان انتخاب ۶ یا ۷ شاخص"),lpTop());
+        root.addView(label("امکان نمایش ۵، ۶، ۷ یا ۸ شاخص"),lpTop());
         root.addView(heading("تعداد شاخص‌های نمایش داده‌شده"),lpTop());
-        displayCount=spinner(root,new String[]{"۵ شاخص","۶ شاخص","۷ شاخص"});
+        displayCount=spinner(root,new String[]{"۵ شاخص","۶ شاخص","۷ شاخص","۸ شاخص"});
         ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,NAMES);
         for(int i=0;i<SLOT_COUNT;i++){spinners[i]=new Spinner(this);if(i>=5){String[] optional=new String[NAMES.length+1];optional[0]="هیچ‌کدام";System.arraycopy(NAMES,0,optional,1,NAMES.length);spinners[i].setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,optional));}else spinners[i].setAdapter(adapter);root.addView(spinners[i],lp());if(i==4)root.addView(heading("شاخص‌های اضافه"),lpTop());}
         displayCount.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){
@@ -99,9 +99,9 @@ public class WidgetSettingsActivity extends Activity {
         priceSize.setText(String.valueOf(p.getInt("priceSize",22)));pctSize.setText(String.valueOf(p.getInt("pctSize",13)));timeSize.setText(String.valueOf(p.getInt("timeSize",11)));refreshSize.setText(String.valueOf(p.getInt("refreshSize",9)));nameSize.setText(String.valueOf(p.getInt("nameSize",10)));
         language.setSelection(p.getString("lang","fa").equals("en")?1:0);int savedDateFormat=p.getInt("dateFormat",0);dateFormat.setSelection(Math.max(0,Math.min(dateFormat.getCount()-1,savedDateFormat)));dateOrder.setSelection(Math.max(0,Math.min(dateOrder.getCount()-1,p.getInt("dateOrder",0))));
         int extraCount=0;for(int i=5;i<SLOT_COUNT;i++)if(!p.getString("key"+i,"").isEmpty())extraCount++;
-        int inferredCount=Math.max(5,Math.min(7,5+extraCount));
+        int inferredCount=Math.max(5,Math.min(8,5+extraCount));
         int savedCount=p.getInt("displayCount",inferredCount);
-        displayCount.setSelection(Math.max(0,Math.min(2,savedCount-5)));
+        displayCount.setSelection(Math.max(0,Math.min(3,savedCount-5)));
         updateSlotVisibility();showNames.setChecked(p.getBoolean("showNames",true));int oldPos=p.getInt("namePosition",1);namePosition.setSelection(oldPos>=1&&oldPos<=3?oldPos-1:0);metaWidth.setSelection(widthSelection(p.getInt("metaWidth",40)));metaLayout.setSelection(p.getInt("metaLayout",0)==1?1:0);timeWidth.setSelection(widthSelection25(p.getInt("timeWidth",40)));pctWidth.setSelection(widthSelection25(p.getInt("pctWidth",40)));showPct.setChecked(p.getBoolean("showPct",true));showTime.setChecked(p.getBoolean("showTime",true));showRefresh.setChecked(p.getBoolean("showRefresh",true));
         bgColor.setText(hexColor(p,"bgColor",Color.BLACK));bgAlpha.setText(String.valueOf(p.getInt("bgAlpha",100)));mutedColor.setText(hexColor(p,"mutedColor",Color.LTGRAY));rowSpace.setText(String.valueOf(p.getInt("rowSpace",0)));metaGap.setText(String.valueOf(p.getInt("metaGap",0)));padding.setText(String.valueOf(p.getInt("padding",0)));
     }
